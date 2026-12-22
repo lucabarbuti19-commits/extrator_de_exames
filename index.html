@@ -96,6 +96,19 @@ details.escd[open] .esc-chev{transform:rotate(180deg)}
 .sc-pill{margin-right:4px}.sc-gh+.sc-fl .sc-in{width:46px}.sc-gh+.sc-fl .sc-in[data-k="leu"]{width:58px}
 .sc-sel{max-width:100%;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:.82rem}
 .sc-risk{margin-top:8px}.sc-risk b{font-size:1.15rem}
+/* --cNN: quanto a fonte do aparelho desce (px) o texto de NN px em relação ao centro da linha; medido ao abrir e compensado aqui */
+.sc-f{box-sizing:border-box;height:30px;padding:0 7px;font-size:.8125rem}
+.sc-f>*{line-height:20px;--c:var(--c13,0px)}
+.sc-f>:is(b,span:not(.sc-lab),.sc-in){position:relative;top:calc(var(--c)*-1)}
+.sc-f .sc-in{height:20px;padding:0;font-size:.8125rem}
+.sc-f>.sc-pt{font-size:.75rem;--c:var(--c12,0px)}
+.sc-f>.sc-lab{font-size:.6875rem;line-height:14px;--c:var(--c11,0px);padding:calc(1px - var(--c)) 4px calc(1px + var(--c))}
+.sc-sg label,.sc-pill{font-size:.75rem;line-height:20px;--c:var(--c12,0px);padding:calc(3px - var(--c)) 9px calc(3px + var(--c))}
+.sc-pill{padding-top:calc(1px - var(--c));padding-bottom:calc(1px + var(--c))}
+.sc-gh{line-height:16px}
+.sc-ro[data-i="SIRS"]{gap:7px;border-style:solid}.sc-ro[data-i="SIRS"]>*{font-size:.875rem;font-weight:700;--c:var(--c14,0px)}
+.sc-res{margin-top:6px}.sc[data-id="bisap"] .sc-in[data-k="bast"]{width:38px}.sc[data-id="bisap"] :is(.sc-in[data-k="fc"],.sc-in[data-k="fr"],.sc-in[data-k="temp"]){width:38px}
+.sc-ro.hit{border-color:var(--alt);background:color-mix(in srgb,var(--alt) 14%,transparent)}
 .sc-hint{margin-top:6px;font-size:.75rem;color:var(--muted)}
 .sc-help{flex-basis:100%;font-size:.78rem;color:var(--muted)}.sc-help summary{cursor:pointer;width:max-content}.sc-help ul{margin:4px 0;padding-left:18px}.sc-help p{margin:4px 0}
 .sc-ask{margin-top:10px;display:grid;gap:7px}
@@ -2105,8 +2118,8 @@ const KEY = "linhaExames.v1", HKEY = "linhaExames.hist";
 // gravado no momento da publicação. Se o arquivo servido não bater com ele, chegou alterado ou incompleto.
 // Forma canônica: sem comentários HTML e sem espaços/quebras de linha, porque a hospedagem pode injetar um
 // comentário no <head> (o Netlify faz isso) sem mudar nada do app. Qualquer outra alteração é detectada.
-const APP_VERSION = "2026.12.22-1";
-const BUILD_HASH = "5e0e6d1451e157c1e4f79a4c7310df27f2986178d06d9f25fb87913ea787cc6a";
+const APP_VERSION = "2026.12.22-2";
+const BUILD_HASH = "403d8194afd60873d93942bdf62acf43ce73b15ddbfd0c5ebfd70b676abd0ea5";
 const fingerprint = h => (h.slice(0, 4) + "-" + h.slice(4, 8)).toUpperCase();
 const verKey = v => { const m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(v || ""); return m ? +m[1] * 1e7 + +m[2] * 1e5 + +m[3] * 1e3 + +m[4] : -1; };
 const canonical = t => t.replace(/(const BUILD_HASH = ")[0-9a-f]{64}(";)/, "$1" + "0".repeat(64) + "$2")
@@ -2549,7 +2562,7 @@ function buildScoreCards(){
     if (s.info) for (const [i, [t]] of [["Idade"], ["SIRS"], ["Gradiente A-a"]].entries()){
       if (s.id === "apache" ? i === 1 : i === 2) continue;
       const e = document.createElement("span"); e.className = "sc-f sc-ro"; e.dataset.i = t;
-      e.innerHTML = "<b></b><span></span><span class=\"sc-pt\"></span>"; e.firstChild.textContent = t; (t === "Idade" ? fl : row).append(e);
+      e.innerHTML = "<b></b><span></span><span class=\"sc-pt\"></span>"; e.firstChild.textContent = t; if (t === "SIRS"){ const w = document.createElement("div"); w.className = "sc-fl sc-res"; w.append(e); row.after(w); } else (t === "Idade" ? fl : row).append(e);
     }
     if (s.ask && s.ask.length){
       const ask = document.createElement("div"); ask.className = "sc-ask";
@@ -2594,6 +2607,22 @@ function buildScoreCards(){
     g.append(c);
   }
 }
+// Centro óptico: para cada tamanho de texto, mede na fonte em uso onde fica a base da linha e guarda em --cNN o desvio
+// entre o centro das maiúsculas/algarismos e o centro da linha (cada sistema usa uma fonte, com alturas diferentes)
+function opticalCenter(){
+  try {
+    const root = document.documentElement, x = document.createElement("canvas").getContext("2d"), rem = parseFloat(getComputedStyle(root).fontSize) / 16;
+    x.font = "600 200px " + getComputedStyle(document.body).fontFamily;
+    const cap = x.measureText("H").actualBoundingBoxAscent / 200;
+    for (const [n, lh] of [[11, 14], [12, 20], [13, 20], [14, 20]]){
+      const d = document.createElement("div"); d.style.cssText = "position:absolute;visibility:hidden;left:0;top:0;white-space:nowrap;font-weight:600;font-size:" + n * rem + "px;line-height:" + lh + "px";
+      d.innerHTML = 'H0<i style="display:inline-block;width:1px;height:0"></i>'; document.body.append(d);
+      const c = d.lastChild.getBoundingClientRect().bottom - d.getBoundingClientRect().top - cap * n * rem / 2 - lh / 2; d.remove();
+      if (isFinite(c) && Math.abs(c) < 4) root.style.setProperty("--c" + n, c.toFixed(2) + "px");
+    }
+  } catch (e) {}
+}
+opticalCenter();
 function updateScores(){
   scores = computeScores(items, scPatient(), scIn, scMan);
   { const a = $("sc-age"); if (document.activeElement !== a) a.value = $("age").value;
@@ -2633,6 +2662,7 @@ function updateScores(){
     if (s.info) for (const e of c.querySelectorAll(".sc-ro")){
       const x = s.info.find(y => y[0] === e.dataset.i); e.hidden = !x; if (!x) continue;
       e.children[1].textContent = x[1]; e.children[2].textContent = x[2] > 0 ? "+" + x[2] : "";
+      if (x[0] === "SIRS") e.classList.toggle("hit", x[2] > 0);
     }
     if (s.id === "apache"){ fillDx($("sc-dx")); const r = c.querySelector(".sc-risk"); r.hidden = !(s.complete && s.risk !== null); r.lastChild.textContent = s.risk + "%"; }
     c.querySelector(".sc-miss").textContent = s.note ? s.note : s.missing.length ? "Falta: " + s.missing.join(", ") : "";
