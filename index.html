@@ -90,6 +90,14 @@ details.escd[open] .esc-chev{transform:rotate(180deg)}
 .sc-pill{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:650;background:var(--bg);border:1px solid var(--line)}
 .sc-pill.al{color:var(--alt);border-color:var(--alt)}
 .sc-pill[hidden],.sc-miss:empty{display:none}
+.sc-gh{margin-top:10px;font-size:.75rem;color:var(--muted)}.sc-gh+.sc-fl{margin-top:4px}
+.sc-pt{color:var(--alt);font-weight:700;font-size:.75rem}.sc-pt:empty,.sc-ro[hidden],.sc-risk[hidden]{display:none}
+.sc-ro{color:var(--ink);border-style:dashed}
+.sc-pill{margin-right:4px}.sc-gh+.sc-fl .sc-in{width:46px}.sc-gh+.sc-fl .sc-in[data-k="leu"]{width:58px}
+.sc-sel{max-width:100%;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:.82rem}
+.sc-risk{margin-top:8px}.sc-risk b{font-size:1.15rem}
+.sc-hint{margin-top:6px;font-size:.75rem;color:var(--muted)}
+.sc-help{flex-basis:100%;font-size:.78rem;color:var(--muted)}.sc-help summary{cursor:pointer;width:max-content}.sc-help ul{margin:4px 0;padding-left:18px}.sc-help p{margin:4px 0}
 .sc-ask{margin-top:10px;display:grid;gap:7px}
 .sc-q{display:flex;justify-content:space-between;align-items:center;gap:6px 8px;font-size:.85rem;flex-wrap:wrap}
 .sc-sg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
@@ -1385,8 +1393,8 @@ function implausible(it){
 // Cada exame recebe: flag "alto" | "baixo" | "normal" | null (referência não interpretada) e o trecho de referência usado.
 const NOREF = new Set(["GME","LDL","Cor","Aspecto"]);   // GME é calculada; LDL depende do risco cardiovascular
 // Sexo pelo primeiro nome, quando o laudo não diz: só nomes de gênero claro (Marcos, Maria...). Nome ambíguo ou desconhecido: não marca.
-const NAME_M = new Set("abel abrao adao adelson ademar ademir adilson adolfo adriano adriel afonso agnaldo agostinho ailton airton alan alberto alceu alcides aldo alesandro alex alexandre alexsandro alfredo alipio almir aloisio altamiro alvaro amadeu amaro amauri anacleto anderson andre angelo anibal anselmo antonio aparecido ariovaldo aristides arlindo armando arnaldo artur atilio augusto aurelio avelino baltazar bartolomeu basilio benedito benicio benjamin bento bernardino bernardo bras braz breno bruno caetano caio caique camilo candido carlos casiano casio caua celso celvin cesar cevin christian cicero cipriano claiton claudio cleber cleiton clemente cleverson clodoaldo clovis conrado cristian cristiano cristovao damiao daniel danilo davi david delmiro demetrio denilson denis diego diogo dionisio dirceu djalma domingos dorival douglas durval edgar edilson edinaldo edivaldo edmilson ednaldo edson eduardo edvaldo elias elieser eliezer elio elton emanuel emerson enoque enzo eraldo erasmo eric ernesto esdras estevao euclides eugenio evandro everaldo everson everton ezequiel fabiano fabio fabricio fausto feliciano felipe felix fernando fernao firmino flavio floriano francisco gabriel galdino gaspar genival genivaldo geovani geraldo gerson gervasio getulio gideao gilberto gilson giovani guilherme gustavo hamilton haroldo heitor helder helio helton henrique hercules hermes hilario hugo humberto iago icaro igor irineu isac isaias israel ivan ivo jaime jair jairo jean jeferson jhonatan joao joaquim joel jonas jonatan jonatas jordan jordao jorge jose josias josue jovino juan juliano julio justino juvenal laercio lauro lazaro leandro leonardo leoncio leonel leonidas leopoldo levi lincoln lindomar lourival luan luca lucas luciano lucio luis luiz maicon manoel manuel marcelino marcelo marciano marcio marco marcos mario mateus mauricio max miguel milton moises murilo napoleao natan nei nelio nelson newton nicolas nicolau nilson nilton nivaldo noel odair olavo onofre oscar osvaldo oswaldo otacilio otavio oto otoniel pablo pascoal patric paulo pedro pericles rafael raimundo ramon raul reginaldo reinaldo renan renato rian ricardo richard rivaldo roberto roberval robson rodrigo rogerio romulo ronaldo ruan rubens salomao salvador samuel sandro saulo sebastiao sergio severino sidinei sidnei silas silvio simao tales tarcisio teo teodoro tiago tomas tomaz tulio ubirajara ulises vagner valdecir valdemar valdir valentim valmir valter vanderlei vicente victor vilmar vinicius vitor wagner waldemar waldir walter wanderlei washington welington weslei wiliam wilian wilmar wilson".split(" "));
-const NAME_F = new Set("adalgiza adriana adriele adrieli agata aila alesandra alice aline alzira amanda ana andrea andreia angela angelica anita antonia antonieta aparecida augusta aurora barbara beatriz benedita bianca bruna camila camili caren carina carla carmem carmen carolina caroline catarina catia cecilia celi celia celina cetlin cida cintia cirila clara clarice claudia cleide cleonice cleusa conceicao creusa cristiane cristina daiane dalva damiana daniela daniele debora denise diana dirce dora doralice edilene edna elaine elen elena eliane elisa elisabete elisangela eliza elizabet elizabete eloa elvira elza emanuela emanuele emanueli emili emilia ercilia eronildes estefanie estela ester eunice eva evelin fabiana fatima fernanda flavia flora francisca gabriela gabriele gabrieli geni genoveva geovana geralda geraldina gilda giovana gisele gloria graca graciele hadasa helen helena helenice heloisa hilda iara iasmin idalina ines ingrid iolanda iracema irene iris isabel isabela isadora isis ivone ivonete janaina janete jaqueline jenifer jesica joana joelma joice josefa josefina josiane jovelina julia juliana julieta jurema jusara lais lara larisa laudiceia laura leila leni leonor leticia ligia lilian lindalva livia lorena lourdes luana lucia luciana luciene lucimara lucineia luisa luiza luzia madalena magda maiara maite manuela marcela marcia marcolina margarete margarida maria mariana mariane marilene marilia marina marisa marlene marli marta melisa mercedes michele milena mirela miriam mirian monica nadia naiara nair natalia nazare neide neusa nicole nilda noemia odete olga olivia pamela patricia paula perpetua piedade priscila quiteria rafaela raimunda raquel rebeca regina rejane renata rita roberta rosa rosalina rosana rosangela roseli rosemari rosiane rosilene rosimeire sabrina samanta sandra sara sarah sebastiana selma severina sheila silvia simone sofia solange sonia stefani stefanie stela suelen sueli suzana suzane taina tais talita tamires tania tatiana tatiane teresa teresinha tereza terezinha ursula valdirene valentina valeria vanda vanesa vania vera veronica vicentina vilma virginia vitoria viviane wanda wilma zelia zenaide zilda zoraide zuleide".split(" "));
+const NAME_M = new Set("abel abelardo abrao acacio adao adelson ademar ademilson ademir adenilson adilson adolfo adriano adriel afonso agenor agnaldo agostinho ailton airton alan alberto alcebiades alceu alcides alcino aldemir aldenor aldo alencar alesandro alex alexandre alexandro alexsandro alfredo alipio alison almerindo almir aloisio altair altamiro alvaro amadeu amancio amaro amauri americo amilton anacleto anastacio anderson andre andrei angelo anibal anisio anselmo antenor antonio aparecido aparicio aquiles arcanjo argemiro ariovaldo aristeu aristides arlei arlindo armando armindo arnaldo artemio artur astolfo ataide atanasio atilio augustinho augusto aureliano aurelio avelino baltazar bartolomeu basilio belarmino benedito benicio benjamin bento bernardino bernardo bonifacio bras brasilino braz breno bruno caetano caio caique calixto camilo candido carlinhos carlos casemiro casiano casio caua celestino celso celvin cesar cesario cevin christian cicero cipriano cirilo claiton claudio claudionor cleber cleberson cleiton clemente cleomar cleverson clodoaldo clodomiro clovis conrado cosme crispim cristian cristiano cristovao custodio dalton damasio damiao daniel danilo davi david davidson deivid delfino delmiro demetrio denilson denis deusdete diego diogo diomar dionisio dirceu djalma domingos donizete doralino dorival douglas durval durvalino edelson edgar edgard edilberto edilson edimar edinaldo edinei edivaldo edivan edmilson ednaldo ednei edson eduardo edvaldo elcio elias elieser eliezer elio eliseu elizeu eloi elton emanuel emerson emiliano enio enoque enzo epaminondas eraldo erasmo ercilio eric erivaldo ernani ernesto esdras esmeraldo estanislau estevao euclides eudes eugenio eurico euripedes evaldo evandro everaldo everson everton expedito ezequiel fabiano fabio fabricio faustino fausto feliciano felipe felisberto felix fernando fernao fidelis firmino flavio florencio floriano francinaldo francisco frederico gabriel galdino gaspar genival genivaldo gentil georgino geovani geraldo gerivaldo germano gerson gervasio getulio gideao gilberto gildasio gilmar gilson gilvan giovani givaldo glauco godofredo goncalo gonçalo graciliano gregorio guido guilherme gumercindo gustavo hamilton haroldo heitor helder heleno helio heliton helton henrique heraldo hercules hermes herminio hilario hildebrando honorio horacio hugo humberto iago icaro idelfonso igor inacio irineu isac isaias ismael israel itamar ivan ivanildo ivo izaias jacinto jaco jacó jadson jaime jair jairo januario jean jeferson jeremias jeronimo jhonatan joacir joao joaquim joel joelson jonas jonatan jonatas jordan jordao jorge jose josemar josenildo josias josimar josue jovelino jovino juan juarez juliano julio juscelino justino juvenal laercio lauro lazaro leandro leomar leonardo leoncio leonel leonidas leonidio leopoldo levi libanio lincoln lindolfo lindomar lino lourival luan luca lucas luciano lucio lucivaldo luis luiz macario maicon manases manoel manuel marcelino marcelo marciano marcilio marcio marco marcos marinaldo mario marivaldo mateus mauricio mauro max maximiano melquiades mesias miguel milton moacir modesto moises murilo napoleao natan nataniel nazareno nei nelio nelson nestor newton nicanor nicolas nicolau nilo nilson nilton nivaldo noberto noel norberto oclecio odair odilon olavo olimpio onofre orlando oscar osmar osmarino osni osvaldo oswaldo otacilio otaviano otavio oto otoniel pablo pacifico pascoal patric paulo pedro perceu pericles plinio porfirio prudencio quirino rafael raimundo ramon raul reginaldo reinaldo renan renato rian ricardo richard rinaldo rivaldo roberto roberval robson rodolfo rodrigo rogerio romeu romildo romulo ronald ronaldo rosalvo ruan rubem rubens rufino salomao salvador samuel sandoval sandro saturnino saulo sebastiao serafim sergio severiano severino sidinei sidnei silas silverio silvino silvio simao tadeu tales tarcisio tarciso teo teodoro teofilo tiago tiburcio tito tomas tomaz toninho tulio ubaldo ubirajara ulises urbano vagner valdeci valdecir valdemar valdemir valdir valdo valentim valerio valmir valter vanderlei venancio vicente victor vilmar vinicius vitor vitorino wagner waldemar waldir walmir walter wanderlei wanderson washington welington welinton weslei weverton wilcer wiliam wilian wilmar wilson zacarias zeferino".split(" "));
+const NAME_F = new Set("abigail adalgiza adelaide adelia adelina adelma ademilde adenilde adilia adriana adriele adrieli agata agda agnes aida aila alaide albertina alcina alcinda aldenora aldina alesandra alexandra alice alicia aline almerinda altina alvina alzira amalia amanda amelia amelinha ana anabela anailde analia andrea andreia angela angelica angelina anita antonia antonieta anunciata aparecida arlete arminda augusta aurora auxiliadora barbara beatriz belmira benedita berenice bernadete betania bianca bruna cacilda caetana camila camili candida caren carina carla carlota carmelita carmem carmen carminha carolina caroline catarina catia cecilia celeste celi celia celina celma cenira cetlin cicera cida cidalia cintia cirila clara clarice claudete claudia cleide cleonice cleusa clotilde conceicao consuelo cordelia corina cosma cremilda creusa cristiane cristina dagmar daiane dalila dalva damiana daniela daniele darlene debora dejanira delia delma denise deolinda diana dilma dinora dinorah dirce diva divina dolores dora doralice edilene edileusa edileuza edinalva edit edite edna efigenia elaine elen elena elenice eleonora eliana eliane elida elisa elisabete elisangela elisete eliza elizabet elizabete elizete eloa eloisa elvira elza emanuela emanuele emanueli emili emilia enedina ercilia erica ermelinda eronildes esmeralda esperanca estefania estefanie estela ester etelvina eugenia eulalia eunice eurides eva evelin fabiana fabiola fatima felicidade fernanda filomena firmina flavia flora floripes francineide francisca gabriela gabriele gabrieli geneci geni genilda genoveva georgina geovana geralda geraldina gertrudes gesica gilda gilmara gilvanete giovana giselda gisele glauce glaucia gloria graca graciele graciete guiomar hadasa hebe helen helena helenice heloisa heloise henriqueta herminia hilda hortencia iara iasmin ida idalina ilda ildete ilza inacia ines ingrid iolanda iracema irene iris isabel isabela isadora isaura isaurinha isis ivete ivone ivonete izabel izaura jacira janaina jandira janete jaqueline jeane jenifer jesica joana joanita joelma joice josefa josefina joselita josete josiane josina jovelina judite julia juliana julieta jurema jusara justina lais lara larisa laudiceia laura lauriana laurinda lea leda leila leni leonice leonor leticia liana ligia lilian lindalva lindaura livia lorena lourdes luana lucelia lucia luciana luciene lucileide lucimara lucinda lucineia ludmila luisa luiza luzia luzinete madalena mafalda magali magda maiara maite manoela manuela marcela marcelina marcia marcolina margarete margarida maria mariana mariane marieta marilda marileide marilene marilia marina marinalva marisa marizete marlene marli marlucia marta matilde maura melisa mercedes mercia michele milena minervina mirela miriam mirian mirtes monica nadia naiara nair natalia natalina nazare neide neusa neuza nicole nilce nilda nilza noemi noemia norma odete olga olivia oneide orlanda otilia palmira pamela patricia paula paulina pedrina penha perpetua piedade priscila quiteria rafaela raimunda raquel rebeca regiane regina rejane renata rita roberta rosa rosalia rosalina rosana rosangela rosaria roseli rosemari rosemeire rosiane rosilda rosilene rosimeire sabrina samanta sandra sara sarah sebastiana selma severina sheila silvana silvia simone sofia solange sonia stefani stefanie stela suelen sueli suzana suzane taina tais talita tamara tamires tania tatiana tatiane telma teodora teresa teresinha tereza terezinha ursula ursulina valdete valdirene valentina valeria vanda vanderleia vanesa vania vanusa vera veronica vicentina vilma violeta virginia vitoria viviane wanda wilma zelia zenaide zilda zoraide zuleica zuleide zulmira".split(" "));
 const nameKey = w => norm(w).toLowerCase().replace(/y/g, "i").replace(/th/g, "t").replace(/ph/g, "f").replace(/k/g, "c").replace(/(.)\1/g, "$1");
 function sexFromName(name){
   const w = String(name || "").trim().split(/\s+/)[0]; if (!w || w.length < 2) return null;
@@ -1794,8 +1802,10 @@ function runEmbeddedTests(){
 // Fontes: CKD-EPI 2021 (Inker, NEJM 2021); MELD 3.0 (Kim, Gastroenterology 2021); FIB-4 (Sterling, Hepatology 2006);
 // Child-Pugh (Pugh 1973, versão com INR); PREVENT-ASCVD 10 anos (Khan, Circulation 2024), categorias e metas da
 // Diretriz Brasileira de Dislipidemias 2025 (SBC, Arq Bras Cardiol 2025;122(9):e20250640). Framingham 2008 fica só como referência.
+// BISAP (Wu, Gut 2008;57:1698); APACHE II (Knaus, Crit Care Med 1985;13:818); corte ≥ 8 na pancreatite: Atlanta 1992.
 // Só calcula com valores lidos com segurança (sem "<"/">", sem valor fora do possível) e nas unidades esperadas.
-const SC_INPUT_DEFAULT = {dial:false, ascite:null, ence:null, pas:null, has:null, tab:null, dm:null, stat:null, cond:null};
+const SC_INPUT_DEFAULT = {dial:false, ascite:null, ence:null, pas:null, has:null, tab:null, dm:null, stat:null, cond:null,
+  mental:null, derrame:null, ira:false, cronica:false, cir:"clin", dx:null};
 function scoreInputs(items){
   const val = (ab, ok) => {
     const it = items.find(x => x.ab === ab && x.cat !== "urina" && !String(x.cat).startsWith("gaso"));
@@ -1810,14 +1820,28 @@ function scoreInputs(items){
   const plt = val("Plaq");
   let pltK = null;
   if (plt){ pltK = plt.x >= 1000 ? plt.x / 1000 : plt.x; if (pltK < 1 || pltK > 2000) pltK = null; }   // ×10³/mm³ = ×10⁹/L
+  const leu = val("Leuco"), leuK = leu ? wbcK(leu.x) : null;
+  const bi = items.find(x => x.ab === "Bast" && x.cat === "edta" && !x.suspect);   // bastões: só o percentual, seja qual for a exibição
+  const bastPct = !bi ? null : bi.vPct !== undefined ? toNum(bi.vPct) : bi.vAbs === undefined && /%/.test(bi.src || "") ? toNum(bi.v) : null;
+  // gasometria: só do bloco identificado no laudo como arterial (ou venoso, para o HCO3)
+  const gas = (cat, ab, ok) => {
+    const it = items.find(x => x.cat === cat && x.ab === ab);
+    if (!it || it.suspect || /[<>≤≥]/.test(String(it.v))) return null;
+    const x = toNum(it.v); return x !== null && ok(x) ? x : null;
+  };
   return {
     cr: cr && cr.x, ast: val("TGO") && val("TGO").x, alt: val("TGP") && val("TGP").x, plt: pltK,
     bt: val("BT", x => x < 60) && val("BT").x, inr: val("INR", x => x < 15) && val("INR").x,
     na: val("Na", x => x > 90 && x < 200) && val("Na").x, alb: val("Alb", x => x < 10) && val("Alb").x,
     ct: val("CT", x => x > 40 && x < 1000) && val("CT").x, hdl: val("HDL", x => x > 5 && x < 300) && val("HDL").x,
+    ur: val("Ur", (x, it) => notU()(it) && x < 800) && val("Ur").x, leu: leuK, bast: bastPct,
+    k: val("K", x => x > 0.8 && x < 15) && val("K").x, ht: val("Ht", x => x > 3 && x < 85) && val("Ht").x,
+    ph: gas("gasoA", "pH", x => x > 6 && x < 8.5), pao2: gas("gasoA", "pO2", x => x > 5 && x < 800), paco2: gas("gasoA", "pCO2", x => x > 3 && x < 250),
+    hco3: gas("gasoV", "HCO3", x => x > 1 && x < 80),
     egfr: val("TFG", x => x >= 5 && x < 200) && val("TFG").x, ldl: val("LDL", x => x > 5 && x < 1000) && val("LDL").x
   };
 }
+const wbcK = x => x >= 200 ? x / 1000 : x;   // leucócitos: 5.760 /mm³ ou 5,76 mil/mm³ → 5,76
 const fmtN = (x, d) => x.toFixed(d).replace(".", ",");
 function ckdEpi2021(cr, age, female){
   const k = female ? 0.7 : 0.9, a = female ? -0.241 : -0.302, r = cr / k;
@@ -1843,13 +1867,93 @@ function framingham2008(o){
             + (o.tab ? c.smk : 0) + (o.dm ? c.dm : 0);
   return 100 * (1 - Math.pow(c.s0, Math.exp(sum - c.mean)));
 }
+// ---------- BISAP ----------
+// SIRS: true (≥ 2 critérios), false (não chega a 2 mesmo com o que falta) ou null (ainda indefinida)
+function sirs(o){
+  const c = [
+    o.fc ? o.fc > 90 : null,
+    (o.fr && o.fr > 20) || (o.paco2 && o.paco2 < 32) ? true : o.fr ? false : null,
+    o.temp ? o.temp > 38 || o.temp < 36 : null,
+    (o.leu && (o.leu > 12 || o.leu < 4)) || o.bast > 10 ? true : o.leu ? false : null
+  ];
+  const yes = c.filter(x => x === true).length, un = c.filter(x => x === null).length;
+  return {n: yes, res: yes >= 2 ? true : yes + un < 2 ? false : null, miss: ["FC", "FR", "Temp", "Leuco"].filter((_, i) => c[i] === null)};
+}
+const UR_BUN = 2.14;   // ureia (mg/dL) = BUN × 2,14
+const BISAP_MORT = [0.1, 0.5, 1.9, 5.3, 12.7, 22.5];   // mortalidade hospitalar observada, coorte de validação (Tabela 2)
+function bisap(o){
+  const p = {ur: o.ur / UR_BUN > 25 ? 1 : 0, mental: o.mental ? 1 : 0, sirs: o.sirs ? 1 : 0, age: o.age > 60 ? 1 : 0, derrame: o.derrame ? 1 : 0};
+  return {p, pts: p.ur + p.mental + p.sirs + p.age + p.derrame};
+}
+// ---------- APACHE II ----------
+// Faixas da Figura 1: [limite inferior, pontos], do maior para o menor. Valores entre duas faixas são arredondados para a
+// precisão da tabela (d casas); os limites que o artigo dá com < ou > (lt, gt) valem para o valor exato.
+const AP2 = {
+  temp:{d:1, r:[[41,4],[39,3],[38.5,1],[36,0],[34,1],[32,2],[30,3],[-1e9,4]]},
+  pam:{d:0, r:[[160,4],[130,3],[110,2],[70,0],[50,2],[-1e9,4]]},
+  fc:{d:0, r:[[180,4],[140,3],[110,2],[70,0],[55,2],[40,3],[-1e9,4]]},
+  fr:{d:0, r:[[50,4],[35,3],[25,1],[12,0],[10,1],[6,2],[-1e9,4]]},
+  aado2:{d:0, lt:[200,0], r:[[500,4],[350,3],[200,2],[-1e9,0]]},
+  pao2:{d:0, gt:[70,0], lt:[55,4], r:[[71,0],[61,1],[55,3],[-1e9,4]]},
+  ph:{d:2, lt:[7.15,4], r:[[7.7,4],[7.6,3],[7.5,1],[7.33,0],[7.25,2],[7.15,3],[-1e9,4]]},
+  hco3:{d:1, lt:[15,4], r:[[52,4],[41,3],[32,1],[22,0],[18,2],[15,3],[-1e9,4]]},
+  na:{d:0, r:[[180,4],[160,3],[155,2],[150,1],[130,0],[120,2],[111,3],[-1e9,4]]},
+  k:{d:1, lt:[2.5,4], r:[[7,4],[6,3],[5.5,1],[3.5,0],[3,1],[2.5,2],[-1e9,4]]},
+  cr:{d:1, lt:[0.6,2], r:[[3.5,4],[2,3],[1.5,2],[0.6,0],[-1e9,2]]},
+  ht:{d:1, lt:[20,4], r:[[60,4],[50,2],[46,1],[30,0],[20,2],[-1e9,4]]},
+  leu:{d:1, lt:[1,4], r:[[40,4],[20,2],[15,1],[3,0],[1,2],[-1e9,4]]}
+};
+function ap2Pts(k, x){
+  const T = AP2[k], m = Math.pow(10, T.d), e = 1e-9;
+  if (T.lt && x < T.lt[0] - e) return T.lt[1];
+  if (T.gt && x > T.gt[0] + e) return T.gt[1];
+  const y = Math.floor(x * m + 0.5 + 1e-6) / m;
+  return T.r.find(([lo]) => y >= lo - e)[1];
+}
+const aaDO2 = (fio2, paco2, pao2) => fio2 / 100 * 713 - paco2 / 0.8 - pao2;   // nível do mar, R 0,8 (o artigo não traz a fórmula)
+const ap2Age = a => a >= 75 ? 6 : a >= 65 ? 5 : a >= 55 ? 3 : a >= 45 ? 2 : 0;
+// Pesos do Apêndice. "Biliar" não existe no artigo: usa o peso de "Gastrointestinal" do mesmo grupo.
+const AP2_SEP = [["sepse", "Sepse", 0.113], ["pcr", "Pós-parada cardíaca", 0.393]];
+const AP2_DX = {
+  clin:[
+    ["Mais usados aqui", [["biliar", "Biliar (peso gastrointestinal)", 0.501]]],
+    ["Insuficiência respiratória por", [["asma", "Asma/alergia", -2.108], ["dpoc", "DPOC", -0.367], ["eap", "Edema pulmonar não cardiogênico", -0.251], ["pr", "Pós-parada respiratória", -0.168],
+      ["asp", "Aspiração/intoxicação", -0.142], ["tep", "Embolia pulmonar", -0.128], ["inf", "Infecção", 0], ["neor", "Neoplasia", 0.891]]],
+    ["Insuficiência cardiovascular por", [["has", "Hipertensão", -1.798], ["arr", "Arritmia", -1.368], ["icc", "Insuficiência cardíaca", -0.424], ["hem", "Choque hemorrágico/hipovolemia", 0.493],
+      ["dac", "Doença coronariana", -0.191], ...AP2_SEP, ["cardio", "Choque cardiogênico", -0.259], ["aneu", "Dissecção/aneurisma de aorta", 0.731]]],
+    ["Trauma", [["poli", "Politrauma", -1.228], ["tce", "TCE", -0.517]]],
+    ["Neurológico", [["conv", "Crise convulsiva", -0.584], ["hic", "Hemorragia intracraniana", 0.723]]],
+    ["Outros", [["over", "Overdose", -3.353], ["cad", "Cetoacidose diabética", -1.507], ["hda", "Sangramento gastrointestinal", 0.334]]],
+    ["Nenhum acima: sistema principal", [["s-met", "Metabólico/renal", -0.885], ["s-resp", "Respiratório", -0.890], ["s-neu", "Neurológico", -0.759], ["s-cv", "Cardiovascular", 0.470], ["s-gi", "Gastrointestinal", 0.501]]]
+  ],
+  cir:[
+    ["Mais usados aqui", [["biliar", "Biliar (peso gastrointestinal)", -0.613]]],
+    ["Pós-operatório", [["poli", "Politrauma", -1.684], ["dcv", "Doença cardiovascular crônica", -1.376], ["vasc", "Cirurgia vascular periférica", -1.315], ["valv", "Cirurgia valvar", -1.261],
+      ["cneo", "Craniotomia por neoplasia", -1.245], ["rneo", "Cirurgia renal por neoplasia", -1.204], ["trx", "Transplante renal", -1.042], ["tce", "TCE", -0.955], ["tneo", "Cirurgia torácica por neoplasia", -0.802],
+      ["chic", "Craniotomia por hemorragia", -0.788], ["lam", "Laminectomia/cirurgia medular", -0.699], ["hem", "Choque hemorrágico", -0.682], ["hda", "Sangramento gastrointestinal", -0.617],
+      ["gneo", "Cirurgia GI por neoplasia", -0.248], ["irpo", "Insuf. respiratória pós-cirurgia", -0.140], ["perf", "Perfuração/obstrução GI", 0.060], ...AP2_SEP]],
+    ["Nenhum acima: sistema principal", [["s-neu", "Neurológico", -1.150], ["s-cv", "Cardiovascular", -0.797], ["s-resp", "Respiratório", -0.610], ["s-gi", "Gastrointestinal", -0.613], ["s-met", "Metabólico/renal", -0.196]]]
+  ]
+};
+const ap2DxList = cir => AP2_DX[cir === "clin" ? "clin" : "cir"];
+const ap2Dx = (cir, id) => id ? ap2DxList(cir).flatMap(g => g[1]).find(d => d[0] === id) || null : null;
+// Risco de óbito hospitalar (Apêndice): ln(R/(1−R)) = −3,517 + 0,146 × APACHE II + 0,603 (cirurgia de urgência) + peso do motivo
+const ap2Risk = (pts, w, urg) => 100 / (1 + Math.exp(3.517 - 0.146 * pts - (urg ? 0.603 : 0) - w));
 // Campos de laboratório que os escores usam (manual = digitado na seção Escores; vale mais que o laudo)
 const SC_FIELDS = {
   cr:{lb:"Cr", d:2, ok:x => x < 25}, bt:{lb:"BT", d:2, ok:x => x < 60}, inr:{lb:"INR", d:2, ok:x => x < 15},
   na:{lb:"Na", d:0, ok:x => x > 90 && x < 200}, alb:{lb:"Alb", d:1, ok:x => x < 10},
   ast:{lb:"TGO", d:0}, alt:{lb:"TGP", d:0}, plt:{lb:"Plaq", d:0, ok:x => x >= 1 && x <= 2000},
   ct:{lb:"CT", d:0, ok:x => x > 40 && x < 1000}, hdl:{lb:"HDL", d:0, ok:x => x > 5 && x < 300},
-  egfr:{lb:"TFG", d:0, ok:x => x >= 5 && x < 200}, ldl:{lb:"LDL", d:0, ok:x => x > 5 && x < 1000}
+  egfr:{lb:"TFG", d:0, ok:x => x >= 5 && x < 200}, ldl:{lb:"LDL", d:0, ok:x => x > 5 && x < 1000},
+  ur:{lb:"Ur", d:1, ok:x => x < 800}, leu:{lb:"Leuco", d:0, ok:x => x < 1000}, bast:{lb:"Bast %", d:0, ok:x => x <= 100},
+  k:{lb:"K", d:1, ok:x => x > 0.8 && x < 15}, ht:{lb:"Ht", d:1, ok:x => x > 3 && x < 85},
+  ph:{lb:"pH art", d:2, ok:x => x > 6 && x < 8.5}, pao2:{lb:"PaO2", d:0, ok:x => x > 5 && x < 800}, paco2:{lb:"PaCO2", d:0, ok:x => x > 3 && x < 250},
+  hco3:{lb:"HCO3 ven", d:1, ok:x => x > 1 && x < 80},
+  // à beira-leito: só digitados
+  temp:{lb:"Temp", d:1, bed:1, ok:x => x >= 20 && x <= 45}, fc:{lb:"FC", d:0, bed:1, ok:x => x <= 350}, fr:{lb:"FR", d:0, bed:1, ok:x => x <= 100},
+  aps:{lb:"PAS", d:0, bed:1, ok:x => x <= 330}, apd:{lb:"PAD", d:0, bed:1, ok:x => x <= 250}, pam:{lb:"PAM", d:0, bed:1, ok:x => x <= 280},
+  fio2:{lb:"FiO2 %", d:0, bed:1, ok:x => x >= 21 && x <= 100}, gcs:{lb:"Glasgow", d:0, bed:1, ok:x => x >= 3 && x <= 15 && x % 1 === 0}
 };
 function scoreValues(items, man, pt){
   const rep = scoreInputs(items), v = {}, src = {};
@@ -1857,11 +1961,15 @@ function scoreValues(items, man, pt){
     const m = man ? man[k] : null;
     if (m !== null && m !== undefined){
       let x = m; if (k === "plt" && x >= 1000) x = x / 1000;   // 148.000 ou 148 → 148 mil/mm³
+      if (k === "leu") x = wbcK(x);
+      if (k === "ph" && x >= 100) x = x / Math.pow(10, Math.floor(Math.log10(x)));   // "7.312" (ponto lido como milhar) → 7,312
+      if (k === "fio2" && x <= 1) x = Math.round(x * 100);   // 0,4 → 40%
       v[k] = x > 0 && (!SC_FIELDS[k].ok || SC_FIELDS[k].ok(x)) ? x : null; src[k] = "manual";
     } else { v[k] = rep[k] || null; src[k] = v[k] ? "laudo" : null; }
   }
   // TFG para o PREVENT: sem TFG numérica no laudo, usa a CKD-EPI 2021 calculada com a creatinina
   if (!v.egfr && v.cr && pt && pt.age >= 18 && (pt.sex === "M" || pt.sex === "F")){ v.egfr = Math.round(ckdEpi2021(v.cr, Math.floor(pt.age), pt.sex === "F")); src.egfr = "calc"; }
+  if (!v.pam && src.pam !== "manual" && v.aps && v.apd && v.aps >= v.apd){ v.pam = Math.round((v.aps + 2 * v.apd) / 3); src.pam = "calc"; }
   return {v, src, rep};
 }
 // Categoria do Framingham (escore de risco global, SBC 2017) — mantida só como referência
@@ -1883,14 +1991,14 @@ const SBC_CAT = {
   muito:{lb:"Muito alto", ldl:50, nhdl:80, r:3}, extremo:{lb:"Extremo", ldl:40, nhdl:70, r:4}
 };
 function preventCat(r){ return r < 5 ? "baixo" : r < 20 ? "inter" : "alto"; }
-// Monta os 5 escores: cada um traz os campos que usa, o que falta, resultado e texto para a linha
+// Monta os 7 escores: cada um traz os campos que usa, o que falta, resultado e texto para a linha
 function computeScores(items, pt, inp, man){
   const {v, src} = scoreValues(items, man || {}, pt), out = [];
   const age = pt.age === null || pt.age === undefined || isNaN(pt.age) ? null : Math.floor(pt.age);
   const sex = pt.sex === "M" || pt.sex === "F" ? pt.sex : null, female = sex === "F";
   const n = (x, d) => x === null || x === undefined ? null : fmtN(x, d);
   const lab = ks => ks.filter(k => !v[k]).map(k => SC_FIELDS[k].lb);
-  const base = (id, name, short, fields, missing) => ({id, name, short, fields, src, used: fields.map(k => [SC_FIELDS[k].lb, k === "plt" && v[k] ? Math.round(v[k] * 1000).toLocaleString("pt-BR") : n(v[k], SC_FIELDS[k].d)]),
+  const base = (id, name, short, fields, missing) => ({id, name, short, fields, src, used: fields.map(k => [SC_FIELDS[k].lb, (k === "plt" || k === "leu") && v[k] ? Math.round(v[k] * 1000).toLocaleString("pt-BR") : n(v[k], SC_FIELDS[k].d)]),
     missing: missing.filter(Boolean), complete:false, value:null, unit:"", cls:null, alt:false, note:null, line:null});
   // CKD-EPI 2021: creatinina + idade (adulto) + sexo
   { const s = base("ckd", "CKD-EPI 2021", "CKD-EPI", ["cr"], [...lab(["cr"]), age === null && "idade", !sex && "sexo"]);
@@ -1942,6 +2050,43 @@ function computeScores(items, pt, inp, man){
       if (kk){ s.note = null; if (calc === null) s.missing = []; }   // categoria já definida pela clínica: o que falta só serviria para a %
     }
     out.push(s); }
+  // BISAP: ureia + estado mental + SIRS + idade + derrame pleural
+  { const S = sirs(v), lk = ["ur", "leu", "bast", "paco2"], bk = ["fc", "fr", "temp"];
+    const s = base("bisap", "BISAP", "BISAP", [...lk, ...bk], [...lab(["ur"]), age === null && "idade", ...(S.res === null ? S.miss : []), inp.mental === null && "estado mental", inp.derrame === null && "derrame pleural"]);
+    s.ask = ["mental", "derrame"]; s.hint = "Use o pior valor das primeiras 24 h.";
+    const b = bisap({ur:v.ur || 0, mental:inp.mental, sirs:S.res, age, derrame:inp.derrame});
+    s.pts = {ur: v.ur ? b.p.ur : 0, mental: b.p.mental, derrame: b.p.derrame};
+    s.info = [["Idade", age === null ? "—" : String(age), age === null ? 0 : b.p.age], ["SIRS", S.res === null ? "—" : S.n + " de 4", b.p.sirs]];
+    if (age !== null && age < 18) s.note = "Validado para adultos (18 anos ou mais).";
+    else if (!s.missing.length)
+      Object.assign(s, {complete:true, value:String(b.pts), unit:"de 5", cls:(b.pts < 2 ? "Baixo" : b.pts === 2 ? "Intermediário" : "Alto") + " · mortalidade " + fmtN(BISAP_MORT[b.pts], 1) + "%", alt: b.pts >= 3, line:"BISAP " + b.pts});
+    out.push(s); }
+  // APACHE II: 12 variáveis fisiológicas + idade + doença crônica; mortalidade só com o motivo da internação
+  { const noGas = !v.ph && !v.pao2 && !!v.hco3, hi = v.fio2 >= 50;
+    const s = base("apache", "APACHE II", "APACHE II", ["ph", "pao2", "paco2", "hco3", "na", "k", "cr", "ht", "leu", "temp", "aps", "apd", "pam", "fc", "fr", "fio2", "gcs"],
+      [...(noGas ? [] : !v.ph && !v.pao2 ? ["gasometria arterial (ou HCO3 venoso)"] : lab(["ph", "pao2"])), ...(noGas ? [] : lab(hi ? ["paco2", "fio2"] : ["fio2"])),
+       ...lab(["na", "k", "cr", "ht", "leu", "temp", "pam", "fc", "fr", "gcs"]), age === null && "idade"]);
+    s.ask = ["ira", "cronica", "cir", "dx"]; s.hint = "Use o pior valor das primeiras 24 h de UTI."; s.help = true;
+    const P = {}; for (const k of ["temp", "pam", "fc", "fr", "na", "k", "cr", "ht", "leu"]) if (v[k]) P[k] = ap2Pts(k, v[k]);
+    if (P.cr && inp.ira) P.cr *= 2;
+    if (v.gcs) P.gcs = 15 - v.gcs;
+    if (noGas) P.hco3 = ap2Pts("hco3", v.hco3);
+    else {
+      if (v.ph) P.ph = ap2Pts("ph", v.ph);
+      if (v.pao2 && v.fio2){ if (!hi) P.pao2 = ap2Pts("pao2", v.pao2); else if (v.paco2) P.pao2 = ap2Pts("aado2", aaDO2(v.fio2, v.paco2, v.pao2)); }
+    }
+    const pa = age === null ? 0 : ap2Age(age), pc = inp.cronica ? (inp.cir === "elet" ? 2 : 5) : 0;
+    s.pts = {...P, cronica: pc}; s.info = [["Idade", age === null ? "—" : String(age), pa]];
+    if (hi && v.paco2 && v.pao2) s.info.push(["Gradiente A-a", String(Math.round(aaDO2(v.fio2, v.paco2, v.pao2))), 0]);
+    if (age !== null && age < 18) s.note = "Validado para adultos (18 anos ou mais).";
+    else if (!s.missing.length){
+      const aps = Object.values(P).reduce((t, x) => t + x, 0), tot = aps + pa + pc, dx = ap2Dx(inp.cir, inp.dx);
+      const risk = dx ? Math.round(ap2Risk(tot, dx[2], inp.cir === "urg")) : null;
+      Object.assign(s, {complete:true, value:String(tot), unit:"de 71", cls:"Fisiologia " + aps + " + idade " + pa + " + crônica " + pc, aps, risk,
+        tip: tot >= 8 ? "Se pancreatite: grave (≥ 8, Atlanta 1992)" : null, line:"APACHE II " + tot + (risk === null ? "" : " (mortalidade estimada " + risk + "%)")});
+      if (noGas) s.note = "Sem gasometria arterial: HCO3 venoso no lugar do pH e oxigenação contada como 0.";
+    }
+    out.push(s); }
   return out;
 }
 // PARSER-END
@@ -1960,8 +2105,8 @@ const KEY = "linhaExames.v1", HKEY = "linhaExames.hist";
 // gravado no momento da publicação. Se o arquivo servido não bater com ele, chegou alterado ou incompleto.
 // Forma canônica: sem comentários HTML e sem espaços/quebras de linha, porque a hospedagem pode injetar um
 // comentário no <head> (o Netlify faz isso) sem mudar nada do app. Qualquer outra alteração é detectada.
-const APP_VERSION = "2026.12.17-1";
-const BUILD_HASH = "1c89e2b0dbac11fe812336cb50295f78b44567f39cb11fed9aadf1ead4441427";
+const APP_VERSION = "2026.12.22-1";
+const BUILD_HASH = "5e0e6d1451e157c1e4f79a4c7310df27f2986178d06d9f25fb87913ea787cc6a";
 const fingerprint = h => (h.slice(0, 4) + "-" + h.slice(4, 8)).toUpperCase();
 const verKey = v => { const m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(v || ""); return m ? +m[1] * 1e7 + +m[2] * 1e5 + +m[3] * 1e3 + +m[4] : -1; };
 const canonical = t => t.replace(/(const BUILD_HASH = ")[0-9a-f]{64}(";)/, "$1" + "0".repeat(64) + "$2")
@@ -2344,13 +2489,33 @@ const SC_ASK = {
   tab:{label:"Tabagismo", opts:[["Não", false], ["Sim", true]]},
   dm:{label:"Diabetes", opts:[["Não", false], ["Sim", true]]},
   stat:{label:"Usa estatina", opts:[["Não", false], ["Sim", true]]},
-  cond:{label:"Condição clínica", opts:[["—", null], ["Alto", "alto"], ["Muito alto", "muito"], ["Extremo", "extremo"]]}
+  cond:{label:"Condição clínica", opts:[["—", null], ["Alto", "alto"], ["Muito alto", "muito"], ["Extremo", "extremo"]]},
+  mental:{label:"Alteração do estado mental", opts:[["Não", false], ["Sim", true]]},
+  derrame:{label:"Derrame pleural", opts:[["Não", false], ["Sim", true]]},
+  ira:{label:"IRA (dobra a Cr)", opts:[["Não", false], ["Sim", true]]},
+  cronica:{label:"Doença crônica grave", opts:[["Não", false], ["Sim", true]]},
+  cir:{label:"Internação", opts:[["Clínica", "clin"], ["Cir. urgência", "urg"], ["Cir. eletiva", "elet"]]}
 };
+const AP2_HELP = [["Fígado", "cirrose por biópsia com hipertensão portal, sangramento por hipertensão portal ou falência hepática, encefalopatia ou coma prévios"], ["Coração", "NYHA IV"],
+  ["Pulmão", "doença crônica que impede subir escadas ou tarefas de casa; ou hipóxia ou hipercapnia crônicas, policitemia secundária, hipertensão pulmonar > 40 mmHg ou dependência de ventilador"],
+  ["Rim", "diálise crônica"], ["Imunossupressão", "quimio, radio, imunossupressor, corticoide em dose alta prolongado ou recente; leucemia, linfoma, aids"]];
+// Lista de motivos da internação (muda entre clínica e cirúrgica)
+function fillDx(sel){
+  const t = scIn.cir === "clin" ? "clin" : "cir"; if (sel.dataset.t === t) return;
+  sel.dataset.t = t; if (!ap2Dx(scIn.cir, scIn.dx)) scIn.dx = null;
+  sel.innerHTML = '<option value="">—</option>';
+  for (const [g, l] of ap2DxList(scIn.cir)){
+    const og = document.createElement("optgroup"); og.label = g;
+    for (const [id, lb] of l){ const o = document.createElement("option"); o.value = id; o.textContent = lb; og.append(o); }
+    sel.append(og);
+  }
+  sel.value = scIn.dx || "";
+}
 function buildScoreCards(){
   const g = $("esc-grid"); g.innerHTML = "";
   for (const s of scores){
     const c = document.createElement("div"); c.className = "sc"; c.dataset.id = s.id;
-    c.innerHTML = '<div class="sc-top"><span class="sc-nm"></span><span class="sc-vl"></span></div><span class="sc-pill" hidden></span><div class="sc-fl"></div>';
+    c.innerHTML = '<div class="sc-top"><span class="sc-nm"></span><span class="sc-vl"></span></div><span class="sc-pill" hidden></span><span class="sc-pill al sc-tip" hidden></span><div class="sc-fl"></div>';
     c.querySelector(".sc-nm").textContent = s.name;
     const fl = c.querySelector(".sc-fl");
     if (s.id === "prev"){   // risco e meta de LDL em destaque
@@ -2359,11 +2524,15 @@ function buildScoreCards(){
       fl.before(h);
       const nh = document.createElement("div"); nh.className = "sc-nhdl"; h.after(nh);
     }
+    let row = fl;
+    const head = t => { const h = document.createElement("div"); h.className = "sc-gh"; h.textContent = t; return h; };
+    if (s.info) fl.before(head("Laboratório"));
     for (const k of s.fields){
+      if (s.info && SC_FIELDS[k].bed && row === fl){ row = document.createElement("div"); row.className = "sc-fl"; fl.after(head("À beira-leito"), row); }
       const F = SC_FIELDS[k], l = document.createElement("label"); l.className = "sc-f";
       const b = document.createElement("b"); b.textContent = F.lb;
       const inp = document.createElement("input"); inp.className = "sc-in"; inp.inputMode = "decimal"; inp.dataset.k = k; inp.placeholder = "—";
-      inp.setAttribute("aria-label", F.lb + (k === "plt" ? " (mil/mm³)" : ""));
+      inp.setAttribute("aria-label", F.lb + (k === "plt" ? " (mil/mm³)" : k === "leu" ? " (/mm³)" : ""));
       const tag = document.createElement("span"); tag.className = "sc-lab"; tag.textContent = "laudo"; tag.hidden = true;
       inp.addEventListener("input", () => {
         const x = parseFloat(inp.value.replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
@@ -2373,7 +2542,14 @@ function buildScoreCards(){
         updateScores();
       });
       inp.addEventListener("blur", () => updateScores());   // ao sair do campo vazio, volta o valor do laudo
-      l.append(b, inp, tag); fl.append(l);
+      l.append(b, inp, tag);
+      if (s.pts){ const pt = document.createElement("span"); pt.className = "sc-pt"; pt.dataset.p = k; l.append(pt); }
+      row.append(l);
+    }
+    if (s.info) for (const [i, [t]] of [["Idade"], ["SIRS"], ["Gradiente A-a"]].entries()){
+      if (s.id === "apache" ? i === 1 : i === 2) continue;
+      const e = document.createElement("span"); e.className = "sc-f sc-ro"; e.dataset.i = t;
+      e.innerHTML = "<b></b><span></span><span class=\"sc-pt\"></span>"; e.firstChild.textContent = t; (t === "Idade" ? fl : row).append(e);
     }
     if (s.ask && s.ask.length){
       const ask = document.createElement("div"); ask.className = "sc-ask";
@@ -2386,6 +2562,11 @@ function buildScoreCards(){
           inp.id = id; inp.className = "sc-num"; inp.placeholder = "—"; if (scIn.pas) inp.value = scIn.pas;
           inp.addEventListener("input", () => { const x = parseFloat(inp.value); scIn.pas = isNaN(x) ? null : x; updateScores(); });
           q.append(inp);
+        } else if (k === "dx"){
+          q.innerHTML = '<label for="sc-dx">Motivo (opcional, para a mortalidade)</label>';
+          const sel = document.createElement("select"); sel.id = "sc-dx"; sel.className = "sc-sel"; fillDx(sel);
+          sel.addEventListener("change", () => { scIn.dx = sel.value || null; updateScores(); });
+          q.append(sel);
         } else {
           const A = SC_ASK[k], name = "sc-" + s.id + "-" + k;
           const lb = document.createElement("span"); lb.textContent = A.label; lb.id = name + "-l";
@@ -2397,12 +2578,19 @@ function buildScoreCards(){
             l.append(r, t); sg.append(l);
           }
           q.append(lb, sg);
+          if (k === "cronica"){
+            const d = document.createElement("details"); d.className = "sc-help"; d.innerHTML = "<summary>o que conta</summary><ul></ul>";
+            for (const [a, t] of AP2_HELP){ const li = document.createElement("li"), h = document.createElement("b"); h.textContent = a + ": "; li.append(h, t); d.lastChild.append(li); }
+            const p = document.createElement("p"); p.textContent = "Presente antes da internação. Vale 5 pontos; na cirurgia eletiva, 2."; d.append(p); q.append(d);
+          }
         }
         ask.append(q);
       }
       c.append(ask);
     }
+    if (s.id === "apache"){ const r = document.createElement("div"); r.className = "sc-q sc-risk"; r.innerHTML = "<span>Mortalidade hospitalar estimada</span><b></b>"; c.append(r); }
     const m = document.createElement("div"); m.className = "sc-miss"; c.append(m);
+    if (s.hint){ const h = document.createElement("div"); h.className = "sc-hint"; h.textContent = s.hint; c.append(h); }
     g.append(c);
   }
 }
@@ -2437,9 +2625,16 @@ function updateScores(){
       const inp = c.querySelector('.sc-in[data-k="' + k + '"]'); if (!inp) return;
       const fromLab = s.src[k] === "laudo" || s.src[k] === "calc";   // "calc": TFG calculada pela CKD-EPI com a creatinina
       if (document.activeElement !== inp && !(k in scMan)) inp.value = fromLab ? s.used[i][1] : "";
-      inp.nextElementSibling.textContent = s.src[k] === "calc" ? "CKD-EPI" : "laudo";
+      inp.nextElementSibling.textContent = s.src[k] === "calc" ? (k === "pam" ? "calc." : "CKD-EPI") : "laudo";
       inp.nextElementSibling.hidden = !fromLab || (k in scMan);
     });
+    { const t = c.querySelector(".sc-tip"); t.hidden = !(s.complete && s.tip); t.textContent = s.tip || ""; }
+    if (s.pts) for (const e of c.querySelectorAll(".sc-pt[data-p]")) e.textContent = s.pts[e.dataset.p] > 0 ? "+" + s.pts[e.dataset.p] : "";
+    if (s.info) for (const e of c.querySelectorAll(".sc-ro")){
+      const x = s.info.find(y => y[0] === e.dataset.i); e.hidden = !x; if (!x) continue;
+      e.children[1].textContent = x[1]; e.children[2].textContent = x[2] > 0 ? "+" + x[2] : "";
+    }
+    if (s.id === "apache"){ fillDx($("sc-dx")); const r = c.querySelector(".sc-risk"); r.hidden = !(s.complete && s.risk !== null); r.lastChild.textContent = s.risk + "%"; }
     c.querySelector(".sc-miss").textContent = s.note ? s.note : s.missing.length ? "Falta: " + s.missing.join(", ") : "";
     const chip = document.createElement("span");
     if (s.complete && s.id === "prev"){ const b = document.createElement("b"); b.textContent = s.cls + " · LDL <" + s.metaLdl; chip.append(s.short + " ", b); chip.className = "rk"; chip.dataset.cat = s.cat; }
