@@ -117,6 +117,25 @@ textarea,input,select,button{font:inherit;color:inherit}
 #src:focus,input:focus,select:focus,#out:focus{outline:2px solid var(--accent);outline-offset:1px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .preset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;font-size:.85rem;color:var(--muted);font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-width:34px;height:32px;font-size:1rem;cursor:pointer}
+.pedit{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--surface);display:grid;gap:8px}
+.pedit[hidden]{display:none}
+.pe-top{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.pe-f{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:600}
+.pe-f input#pe-name{font:inherit;font-weight:600;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--bg);width:min(220px,60vw)}
+.pe-q{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--bg);color:var(--ink)}
+.pe-leg{margin:0;font-size:.78rem;color:var(--muted)}
+.pe-groups{display:grid;gap:8px;max-height:min(55vh,520px);overflow:auto;padding-right:2px}
+.pe-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;margin-bottom:4px}
+.pe-gh .lnk{border:0;background:none;color:var(--accent);font:inherit;font-size:.78rem;cursor:pointer;padding:2px 4px}
+.pe-row{display:flex;flex-wrap:wrap;gap:5px}
+.pe-x{font:inherit;font-size:.8rem;border-radius:999px;padding:3px 9px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pe-x.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.pe-x.alt{border-style:dashed;color:var(--muted)}
+.pe-x.never{color:var(--muted);text-decoration:line-through;opacity:.75}
+.pe-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pe-sp{flex:1}
+.pe-act button[hidden]{display:none}
 .chip.ask{border-color:var(--alt);box-shadow:0 0 0 1px var(--alt)}.chip.ask .v,.chip.ask .ab{color:var(--alt);font-weight:700}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -314,9 +333,16 @@ dialog h2{font-size:1.05rem;margin:0 0 8px}
     <label class="check"><input type="checkbox" id="o-hist"> <b class="t">Guardar histórico neste aparelho</b> <span>fica só neste navegador</span></label>
   </details>
 
-  <div class="preset"><span>Perfil</span><span class="sc-sg" role="radiogroup" aria-label="Perfil">
-    <label><input type="radio" name="preset" value="cg">Clínica geral</label><label><input type="radio" name="preset" value="ps">PS</label><label><input type="radio" name="preset" value="ped">Pediatria</label>
-  </span></div>
+  <div class="preset"><span>Perfil</span><span class="sc-sg" role="radiogroup" aria-label="Perfil" id="prof-list"></span>
+    <button type="button" class="pbtn" id="prof-new" title="Novo perfil" aria-label="Novo perfil">＋</button><button type="button" class="pbtn" id="prof-edit" title="Editar este perfil" aria-label="Editar este perfil">✎</button></div>
+  <div class="pedit" id="pedit" hidden>
+    <div class="pe-top"><label class="pe-f">Nome <input id="pe-name" maxlength="30" autocomplete="off"></label>
+      <span class="pe-f">Diferencial <span class="sc-sg" role="radiogroup" aria-label="Diferencial do perfil"><label><input type="radio" name="pe-diff" value="">Geral</label><label><input type="radio" name="pe-diff" value="pct">%</label><label><input type="radio" name="pe-diff" value="abs">Absoluto</label></span></span></div>
+    <input id="pe-q" class="pe-q" placeholder="Buscar exame" autocomplete="off">
+    <p class="pe-leg">Toque no exame para mudar: <b>✓</b> na linha · <b>○</b> só se alterado · <b>✕</b> nunca</p>
+    <div id="pe-groups" class="pe-groups"></div>
+    <div class="pe-act"><button type="button" class="btn" id="pe-reset">Restaurar padrão</button><button type="button" class="btn" id="pe-del">Excluir</button><span class="pe-sp"></span><button type="button" class="btn" id="pe-cancel">Cancelar</button><button type="button" class="btn pri" id="pe-save">Salvar</button></div>
+  </div>
   <div class="status">
     <p id="count">Nenhum laudo colado ainda.</p>
     <div class="row" id="bulk" hidden>
@@ -1934,8 +1960,8 @@ const KEY = "linhaExames.v1", HKEY = "linhaExames.hist";
 // gravado no momento da publicação. Se o arquivo servido não bater com ele, chegou alterado ou incompleto.
 // Forma canônica: sem comentários HTML e sem espaços/quebras de linha, porque a hospedagem pode injetar um
 // comentário no <head> (o Netlify faz isso) sem mudar nada do app. Qualquer outra alteração é detectada.
-const APP_VERSION = "2026.11.10-1";
-const BUILD_HASH = "233609065cfd6b9f3d3c224d2a64f55cc61eaa895f172bb93e09a3ce8f431332";
+const APP_VERSION = "2026.12.17-1";
+const BUILD_HASH = "1c89e2b0dbac11fe812336cb50295f78b44567f39cb11fed9aadf1ead4441427";
 const fingerprint = h => (h.slice(0, 4) + "-" + h.slice(4, 8)).toUpperCase();
 const verKey = v => { const m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(v || ""); return m ? +m[1] * 1e7 + +m[2] * 1e5 + +m[3] * 1e3 + +m[4] : -1; };
 const canonical = t => t.replace(/(const BUILD_HASH = ")[0-9a-f]{64}(";)/, "$1" + "0".repeat(64) + "$2")
@@ -1969,12 +1995,10 @@ async function checkVersion(){
 }
 $("upd-go").addEventListener("click", () => location.reload());
 $("upd-x").addEventListener("click", () => { $("upd").hidden = true; });
-let state = {off:[], preset:"cg", offBy:null, onBy:null, prefix:"LAB", dfmt:"paren", sep:" / ", diff:"pct", mark:"both", prev:false, compact:false, group:true, upper:false, defaults:false, hist:true, escLine:false};
+let state = {off:[], preset:"cg", offBy:null, onBy:null, profiles:null, profOrder:null, prefix:"LAB", dfmt:"paren", sep:" / ", diff:"pct", mark:"both", prev:false, compact:false, group:true, upper:false, defaults:false, hist:true, escLine:false};
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
 state.group = true;   // "Agrupar frações" sempre começa ligado (pode ser desligado durante o uso)
-// perfis: cada um guarda o que você desmarcou (offBy) ou marcou além do padrão (onBy); o "off" antigo vira o da Clínica geral
-if (!state.offBy) state.offBy = {cg:state.off || [], ps:[], ped:[]};
-if (!state.onBy) state.onBy = {cg:[], ps:[], ped:[]};
+
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 
 $("prefix").value = state.prefix; $("dfmt").value = state.dfmt; $("sep").value = state.sep; $("diff").value = state.diff; $("mark").value = state.mark;
@@ -1990,18 +2014,37 @@ let patient = {key:null, name:null, dateFull:null};
 const CONFIRM_OFF = new Set(["Plaq", "Hm", "Ht", "Leuco"]);
 const ZERO_OFF = new Set(["Blastos","Mieloblastos","Promielócitos","Mielócitos","Metamielócitos","Atíp"]);
 const zeroOff = it => ZERO_OFF.has(it.ab) && toNum(it.v) === 0;
-// Perfis: o que sai da linha por padrão (exame alterado sempre entra). Pediatria usa o diferencial em valor absoluto.
-const PRESETS = {
-  cg:{name:"Clínica geral", hide:[]},
-  ps:{name:"PS", hide:["VCM","HCM","CHCM","RDW","VPM","Linf","Mono","Eos","Baso","CT","HDL","LDL","TG","Não-HDL","HbA1c","GME","TSH","T4L","T3","T3L","T4","Anti-TPO","B12","Folato","VitD","Ferritina","Fe","IST","CTLF","Transferrina","PSA","PSA L","AU"]},
-  ped:{name:"Pediatria", hide:[], diff:"abs"}
+// Perfis: cada exame (pela chave) tem um estado: "on" na linha, "alt" só entra se alterado, "never" nunca entra
+// sozinho. Exame sem estado = "on". Tocar no botão do exame grava no perfil em uso ("on" ou "never").
+// diff: null segue a opção geral; "pct" ou "abs" fixa o diferencial do perfil.
+const PS_ALT = ["VCM","HCM","CHCM","RDW","VPM","CT","HDL","LDL","TG","Não-HDL","HbA1c","GME","TSH","T4L","T3","T3L","T4","Anti-TPO","B12","Folato","VitD","Ferritina","Fe","IST","CTLF","Transferrina","PSA","PSA L","AU"];
+function builtinProfile(id){
+  const st = {};
+  if (id === "ps"){
+    for (const e of ALL){ if (e.cat === "edta" && e.diff) st[e.key] = "never";   // série branca: só Leuco
+                          else if (!CATS[e.cat].seg && PS_ALT.includes(e.ab)) st[e.key] = "alt"; }
+  }
+  return {cg:{name:"Clínica geral", st, diff:null, builtin:true}, ps:{name:"PS", st, diff:null, builtin:true}, ped:{name:"Pediatria", st, diff:"abs", builtin:true}}[id];
+}
+if (!state.profiles){
+  state.profiles = {}; state.profOrder = ["cg", "ps", "ped"];
+  for (const id of state.profOrder) state.profiles[id] = builtinProfile(id);
+  // versão anterior: o que foi desmarcado/marcado à mão em cada perfil continua valendo
+  const ob = state.offBy || {cg:state.off || []}, nb = state.onBy || {};
+  for (const id of state.profOrder){ for (const k of ob[id] || []) state.profiles[id].st[k] = "never"; for (const k of nb[id] || []) state.profiles[id].st[k] = "on"; }
+}
+for (const id of ["cg", "ps", "ped"]) if (!state.profiles[id]){ state.profiles[id] = builtinProfile(id); state.profOrder.push(id); }
+if (!state.profiles[state.preset]) state.preset = "cg";
+const prof = () => state.profiles[state.preset];
+const stOf = it => prof().st[it.key] || "on";
+const effDiff = () => prof().diff || state.diff;
+const isOn = it => {
+  if (manual.has(it.key)) return manual.get(it.key);
+  const st = stOf(it);
+  if (st === "never") return false;
+  if (it.suspect || zeroOff(it)) return false;
+  return st === "on" || isAlt(it);
 };
-if (!PRESETS[state.preset]) state.preset = "cg";
-const offL = () => state.offBy[state.preset] || (state.offBy[state.preset] = []);
-const onL = () => state.onBy[state.preset] || (state.onBy[state.preset] = []);
-const presetHide = it => !it.cat || CATS[it.cat].seg ? false : PRESETS[state.preset].hide.includes(it.ab) && !isAlt(it);
-const effDiff = () => PRESETS[state.preset].diff || state.diff;
-const isOn = it => manual.has(it.key) ? manual.get(it.key) : onL().includes(it.key) ? true : (!offL().includes(it.key) && !it.suspect && !zeroOff(it) && !presetHide(it));
 
 function extract(){
   const text = $("src").value;
@@ -2275,9 +2318,7 @@ function render(){
         }
         if (l.classList.contains("ask")){ clearTimeout(l._t); l.classList.remove("ask"); ab.textContent = it.ab; v.textContent = vTxt; }
         if (it.suspect || zeroOff(it)){ manual.set(it.key, cb.checked); output(); return; }
-        state.offBy[state.preset] = offL().filter(a => a !== it.key);
-        state.onBy[state.preset] = onL().filter(a => a !== it.key);
-        if (!cb.checked) offL().push(it.key); else if (presetHide(it)) onL().push(it.key);
+        prof().st[it.key] = cb.checked ? "on" : "never";
         save(); output();
       });
       l.append(cb, ab, v);
@@ -2548,15 +2589,77 @@ $("o-normal").addEventListener("change", e => { if (e.target.checked){ state.upp
 $("age").addEventListener("input", () => { judgeAll(); render(); });
 $("sex").addEventListener("change", () => { judgeAll(); render(); });
 $("clear").addEventListener("click", () => { $("src").value = ""; $("date").value = ""; $("age").value = ""; $("sex").value = ""; $("filter").value = ""; extract(); $("src").focus(); });
-$("all").addEventListener("click", () => { const abs = items.map(x => x.key); state.offBy[state.preset] = offL().filter(a => !abs.includes(a)); for (const x of items){ if (x.suspect) manual.set(x.key, true); else if (presetHide(x) && !onL().includes(x.key)) onL().push(x.key); } save(); render(); });
-$("none").addEventListener("click", () => { for (const x of items){ if (x.suspect) manual.set(x.key, false); else { state.onBy[state.preset] = onL().filter(a => a !== x.key); if (!offL().includes(x.key)) offL().push(x.key); } } save(); render(); });
-// perfil: Clínica geral, PS, Pediatria
-for (const r of document.querySelectorAll('input[name="preset"]')){
-  r.checked = r.value === state.preset;
-  r.addEventListener("change", () => { if (!r.checked) return; state.preset = r.value; save(); syncDiff(); extract(); });
+$("all").addEventListener("click", () => { for (const x of items){ if (x.suspect || zeroOff(x)) manual.set(x.key, true); else prof().st[x.key] = "on"; } save(); render(); });
+$("none").addEventListener("click", () => { for (const x of items){ if (x.suspect || zeroOff(x)) manual.set(x.key, false); else prof().st[x.key] = "never"; } save(); render(); });
+// ---- perfis: seletor, criar e editar ----
+function renderProfiles(){
+  const g = $("prof-list"); g.innerHTML = "";
+  for (const id of state.profOrder){
+    const l = document.createElement("label"), r = document.createElement("input");
+    r.type = "radio"; r.name = "preset"; r.value = id; r.checked = id === state.preset;
+    r.addEventListener("change", () => { if (!r.checked) return; state.preset = id; save(); closeProfEditor(); syncDiff(); extract(); });
+    l.append(r, document.createTextNode(state.profiles[id].name)); g.append(l);
+  }
 }
-function syncDiff(){ const d = $("diff"); d.value = effDiff(); d.disabled = !!PRESETS[state.preset].diff; d.title = d.disabled ? "No perfil Pediatria o diferencial é sempre em valor absoluto" : ""; }
-syncDiff();
+function syncDiff(){ const d = $("diff"); d.value = effDiff(); d.disabled = !!prof().diff; d.title = d.disabled ? "Este perfil fixa o diferencial (" + (prof().diff === "abs" ? "valor absoluto" : "%") + ")" : ""; }
+const ST_NEXT = {on:"alt", alt:"never", never:"on"}, ST_TXT = {on:"na linha", alt:"só se alterado", never:"nunca"};
+let pdraft = null;
+function openProfEditor(isNew){
+  const cur = prof();
+  pdraft = {id: isNew ? "u" + Date.now().toString(36) : state.preset, isNew, name: isNew ? "Novo perfil" : cur.name, st: {...cur.st}, diff: cur.diff, builtin: !isNew && !!cur.builtin};
+  const box = $("pedit"); box.hidden = false;
+  $("pe-name").value = pdraft.name; $("pe-q").value = "";
+  for (const r of document.querySelectorAll('input[name="pe-diff"]')) r.checked = r.value === (pdraft.diff || "");
+  $("pe-reset").hidden = !pdraft.builtin; $("pe-del").hidden = pdraft.isNew || pdraft.builtin;
+  drawProfEditor(); $("pe-name").focus(); if (isNew) $("pe-name").select();
+}
+function closeProfEditor(){ $("pedit").hidden = true; pdraft = null; }
+function drawProfEditor(){
+  const q = norm($("pe-q").value || "").toLowerCase().trim(), wrap = $("pe-groups"); wrap.innerHTML = "";
+  for (const [c, C] of Object.entries(CATS)){
+    const exs = ALL.filter(e => e.cat === c && !/^_/.test(e.ab) && (!q || norm(e.ab + " " + (e.name || "")).toLowerCase().includes(q)));
+    if (!exs.length) continue;
+    const g = document.createElement("div"); g.className = "pe-g";
+    const h = document.createElement("div"); h.className = "pe-gh";
+    const t = document.createElement("b"); t.textContent = C.name;
+    const acts = document.createElement("span");
+    for (const [st, lb] of [["on", "✓ todos"], ["never", "✕ todos"]]){
+      const b = document.createElement("button"); b.type = "button"; b.className = "lnk"; b.textContent = lb;
+      b.addEventListener("click", () => { for (const e of exs) pdraft.st[e.key] = st; drawProfEditor(); }); acts.append(b);
+    }
+    h.append(t, acts); g.append(h);
+    const row = document.createElement("div"); row.className = "pe-row";
+    for (const e of exs){
+      const b = document.createElement("button"); b.type = "button"; const st = pdraft.st[e.key] || "on";
+      b.className = "pe-x " + st; b.dataset.key = e.key; b.title = e.ab + ": " + ST_TXT[st] + " (toque para mudar)";
+      b.textContent = ({on:"✓ ", alt:"○ ", never:"✕ "})[st] + e.ab;
+      b.addEventListener("click", () => { pdraft.st[e.key] = ST_NEXT[pdraft.st[e.key] || "on"]; drawProfEditor(); });
+      row.append(b);
+    }
+    g.append(row); wrap.append(g);
+  }
+  if (!wrap.children.length) wrap.textContent = "Nenhum exame com esse nome.";
+}
+$("prof-new").addEventListener("click", () => openProfEditor(true));
+$("prof-edit").addEventListener("click", () => $("pedit").hidden ? openProfEditor(false) : closeProfEditor());
+$("pe-q").addEventListener("input", drawProfEditor);
+for (const r of document.querySelectorAll('input[name="pe-diff"]')) r.addEventListener("change", () => { if (r.checked) pdraft.diff = r.value || null; });
+$("pe-cancel").addEventListener("click", closeProfEditor);
+$("pe-reset").addEventListener("click", () => { const b = builtinProfile(pdraft.id); pdraft.st = {...b.st}; pdraft.diff = b.diff; pdraft.name = b.name; $("pe-name").value = b.name;
+  for (const r of document.querySelectorAll('input[name="pe-diff"]')) r.checked = r.value === (b.diff || ""); drawProfEditor(); });
+$("pe-del").addEventListener("click", () => {
+  if ($("pe-del").dataset.ask !== "1"){ $("pe-del").dataset.ask = "1"; $("pe-del").textContent = "Excluir mesmo?"; setTimeout(() => { $("pe-del").dataset.ask = ""; $("pe-del").textContent = "Excluir"; }, 3000); return; }
+  delete state.profiles[pdraft.id]; state.profOrder = state.profOrder.filter(x => x !== pdraft.id); state.preset = "cg";
+  $("pe-del").dataset.ask = ""; $("pe-del").textContent = "Excluir"; save(); closeProfEditor(); renderProfiles(); syncDiff(); extract();
+});
+$("pe-save").addEventListener("click", () => {
+  const name = $("pe-name").value.trim().slice(0, 30) || "Sem nome";
+  const st = {}; for (const [k, v] of Object.entries(pdraft.st)) if (v !== "on") st[k] = v;   // "on" é o padrão: não precisa guardar
+  state.profiles[pdraft.id] = {name, st, diff: pdraft.diff || null, builtin: pdraft.builtin};
+  if (pdraft.isNew) state.profOrder.push(pdraft.id);
+  state.preset = pdraft.id; save(); closeProfEditor(); renderProfiles(); syncDiff(); extract();
+});
+renderProfiles(); syncDiff();
 $("sample").addEventListener("click", () => {
   $("src").value = [
     "LABORATÓRIO EXEMPLO - Paciente: Fulano de Tal  Nascimento: 01/01/1960",
