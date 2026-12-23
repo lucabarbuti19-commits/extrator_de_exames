@@ -107,6 +107,8 @@ details.escd[open] .esc-chev{transform:rotate(180deg)}
 .sc-pill{padding-top:calc(1px - var(--c));padding-bottom:calc(1px + var(--c))}
 .sc-gh{line-height:16px}
 .sc-ro[data-i="SIRS"]{gap:7px;border-style:solid}.sc-ro[data-i="SIRS"]>*{font-size:.875rem;font-weight:700;--c:var(--c14,0px)}
+.sc-f[hidden],.sc-q[hidden]{display:none}
+.sc[data-id="tokyo"] .sc-in{width:37px!important}.sc[data-id="tokyo"] .sc-in[data-k="leu"]{width:54px!important}.sc[data-id="tokyo"] .sc-in[data-k="plt"]{width:54px!important}.sc[data-id="nrs"] .sc-in[data-k="imc"]{width:32px}
 .sc-res{margin-top:6px}.sc[data-id="bisap"] .sc-in[data-k="bast"]{width:38px}.sc[data-id="bisap"] :is(.sc-in[data-k="fc"],.sc-in[data-k="fr"],.sc-in[data-k="temp"]){width:38px}
 .sc-ro.hit{border-color:var(--alt);background:color-mix(in srgb,var(--alt) 14%,transparent)}
 .sc-hint{margin-top:6px;font-size:.75rem;color:var(--muted)}
@@ -1753,6 +1755,9 @@ function applyRefs(items, patient){
       if (it.colOnly){ it.flag = null; it.ref = null; continue; }   // valor alinhado por coluna no texto simples: a referência embaralha
       const r = judge(it, cls);
       it.flag = r.flag; it.ref = r.ref || null;
+      // limites normais do laboratório em número, para os critérios "1,5 × o limite superior" e "0,7 × o inferior" (Tokyo)
+      const nc = r.flag ? cls.filter(c => !c.qual && c.cat !== "abn") : [], hs = nc.map(c => c.hi).filter(isFinite), ls = nc.map(c => c.lo).filter(x => isFinite(x) && x > 0);
+      it.lim = {hi: hs.length ? Math.max(...hs) : null, lo: ls.length ? Math.min(...ls) : null};
     }
   }
 }
@@ -1816,9 +1821,12 @@ function runEmbeddedTests(){
 // Child-Pugh (Pugh 1973, versão com INR); PREVENT-ASCVD 10 anos (Khan, Circulation 2024), categorias e metas da
 // Diretriz Brasileira de Dislipidemias 2025 (SBC, Arq Bras Cardiol 2025;122(9):e20250640). Framingham 2008 fica só como referência.
 // BISAP (Wu, Gut 2008;57:1698); APACHE II (Knaus, Crit Care Med 1985;13:818); corte ≥ 8 na pancreatite: Atlanta 1992.
+// NRS 2002 (Kondrup, Clin Nutr 2003;22:321); Tokyo Guidelines 2018: colangite (Kiriyama) e colecistite (Yokoe), J Hepatobiliary Pancreat Sci 2018;25:17 e 41.
 // Só calcula com valores lidos com segurança (sem "<"/">", sem valor fora do possível) e nas unidades esperadas.
 const SC_INPUT_DEFAULT = {dial:false, ascite:null, ence:null, pas:null, has:null, tab:null, dm:null, stat:null, cond:null,
-  mental:null, derrame:null, ira:false, cronica:false, cir:"clin", dx:null};
+  mental:null, derrame:null, ira:false, cronica:false, cir:"clin", dx:null,
+  cond2:null, perda:null, ing:null, doenca:null,
+  tk:"colang", calaf:null, imgb:null, murphy:null, dorhcd:null, massa:null, imgv:null, h72:null, infl:null, vaso:null, cons:null, oli:null};
 function scoreInputs(items){
   const val = (ab, ok) => {
     const it = items.find(x => x.ab === ab && x.cat !== "urina" && !String(x.cat).startsWith("gaso"));
@@ -1836,6 +1844,10 @@ function scoreInputs(items){
   const leu = val("Leuco"), leuK = leu ? wbcK(leu.x) : null;
   const bi = items.find(x => x.ab === "Bast" && x.cat === "edta" && !x.suspect);   // bastões: só o percentual, seja qual for a exibição
   const bastPct = !bi ? null : bi.vPct !== undefined ? toNum(bi.vPct) : bi.vAbs === undefined && /%/.test(bi.src || "") ? toNum(bi.v) : null;
+  // PCR em mg/dL; laudos em mg/L são convertidos. Sem a unidade no laudo, não usa
+  const pcrV = val("PCR"), pcrU = pcrV ? ((String(pcrV.it.src || "") + " " + String(pcrV.it.ref || "")).match(/mg\s*\/\s*(d?)l/i) || [null, null])[1] : null;
+  const pcr = !pcrV || pcrU === null ? null : pcrU ? pcrV.x : pcrV.x / 10;
+  const lim = {}; for (const [k, ab] of [["fa", "FA"], ["ggt", "GGT"], ["ast", "TGO"], ["alt", "TGP"], ["alb", "Alb"]]){ const x = val(ab); if (x && x.it.lim) lim[k] = x.it.lim; }
   // gasometria: só do bloco identificado no laudo como arterial (ou venoso, para o HCO3)
   const gas = (cat, ab, ok) => {
     const it = items.find(x => x.cat === cat && x.ab === ab);
@@ -1843,6 +1855,7 @@ function scoreInputs(items){
     const x = toNum(it.v); return x !== null && ok(x) ? x : null;
   };
   return {
+    lim, pcr, fa: val("FA") && val("FA").x, ggt: val("GGT") && val("GGT").x,
     cr: cr && cr.x, ast: val("TGO") && val("TGO").x, alt: val("TGP") && val("TGP").x, plt: pltK,
     bt: val("BT", x => x < 60) && val("BT").x, inr: val("INR", x => x < 15) && val("INR").x,
     na: val("Na", x => x > 90 && x < 200) && val("Na").x, alb: val("Alb", x => x < 10) && val("Alb").x,
@@ -1952,6 +1965,46 @@ const ap2DxList = cir => AP2_DX[cir === "clin" ? "clin" : "cir"];
 const ap2Dx = (cir, id) => id ? ap2DxList(cir).flatMap(g => g[1]).find(d => d[0] === id) || null : null;
 // Risco de óbito hospitalar (Apêndice): ln(R/(1−R)) = −3,517 + 0,146 × APACHE II + 0,603 (cirurgia de urgência) + peso do motivo
 const ap2Risk = (pts, w, urg) => 100 / (1 + Math.exp(3.517 - 0.146 * pts - (urg ? 0.603 : 0) - w));
+// ---------- NRS 2002 ----------
+// Tabela 1: nutrição (0–3) = o pior entre IMC com condição geral comprometida, perda de peso e ingestão; + doença (0–3); + 1 a partir de 70 anos
+const nrsImc = (imc, bad) => !bad ? 0 : imc < 18.5 ? 3 : imc <= 20.5 ? 2 : 0;
+// ---------- Tokyo Guidelines 2018 ----------
+// Cada critério vale true, false ou null (não avaliado). Devolve o que foi preenchido, o que faltou avaliar, o diagnóstico e o grau.
+const TK_LB = {leu:"Leuco", pcr:"PCR", bt:"BT", fa:"FA", ggt:"GGT", ast:"TGO", alt:"TGP", alb:"Alb", cr:"Cr", inr:"INR", plt:"Plaq", pf:"PaO2/FiO2", temp:"Temp", age:"idade",
+  calaf:"calafrios", imgb:"imagem biliar", murphy:"Murphy", dorhcd:"dor no HCD", massa:"massa no HCD", imgv:"imagem da vesícula", h72:"tempo de sintomas", infl:"inflamação local", vaso:"vasopressor", cons:"consciência", oli:"oligúria"};
+function tokyo(o){
+  const t = (x, f) => x === null || x === undefined ? null : f(x), yn = x => x === null || x === undefined ? null : !!x, L = o.lim || {};
+  const over = k => t(o[k], x => L[k] && L[k].hi ? x > 1.5 * L[k].hi : null);
+  const III = {vaso:yn(o.vaso), cons:yn(o.cons), pf:o.pao2 && o.fio2 ? o.pao2 / (o.fio2 / 100) < 300 : null, cr:t(o.cr, x => x > 2), oli:yn(o.oli), inr:t(o.inr, x => x > 1.5), plt:t(o.plt, x => x < 100)};
+  // colecistite: a TG18 não dá cortes para febre, PCR e leucócitos no diagnóstico; usa os da colangite
+  const inflam = {leu:t(o.leu, x => x > 10 || (o.tk === "colang" && x < 4)), pcr:t(o.pcr, x => x >= 1), temp:t(o.temp, x => x > 38)};
+  const G = o.tk === "colang" ? {
+    A:{...inflam, calaf:yn(o.calaf)}, B:{bt:t(o.bt, x => x >= 2), fa:over("fa"), ggt:over("ggt"), ast:over("ast"), alt:over("alt")}, C:{imgb:yn(o.imgb)},
+    II:{leu:t(o.leu, x => x > 12 || x < 4), temp:t(o.temp, x => x >= 39), age:t(o.age, x => x >= 75), bt:t(o.bt, x => x >= 5), alb:t(o.alb, x => L.alb && L.alb.lo ? x < 0.7 * L.alb.lo : null)}, III
+  } : {
+    A:{murphy:yn(o.murphy), dorhcd:yn(o.dorhcd), massa:yn(o.massa)}, B:inflam, C:{imgv:yn(o.imgv)},
+    II:{leu:t(o.leu, x => x > 18), massa:yn(o.massa), h72:yn(o.h72), infl:yn(o.infl)}, III
+  };
+  const need = o.tk === "colang" ? 2 : 1, cnt = (g, v) => Object.values(G[g]).filter(x => x === v).length;
+  const st = (g, n) => cnt(g, true) >= n ? true : cnt(g, true) + cnt(g, null) < n ? false : null;
+  const A = st("A", 1), B = st("B", 1), C = st("C", 1);
+  const diag = A && B && C ? "definitivo" : A && (B || (o.tk === "colang" && C)) ? "suspeito" : null;
+  // sem diagnóstico: "não preenche" só quando o que falta não pode mais mudar isso
+  const no = !diag && (A === false || (o.tk === "colang" ? B === false && C === false : B === false));
+  const grade = !diag ? null : st("III", 1) ? 3 : st("II", need) ? 2 : 1;
+  const marks = {}; for (const g of ["A", "B", "C", "II", "III"]) for (const [k, v] of Object.entries(G[g])) if (v) (marks[k] = marks[k] || []).push(g);
+  // o que não foi avaliado e ainda poderia mudar o diagnóstico ou o grau
+  const open = []; const add = g => { for (const [k, v] of Object.entries(G[g])) if (v === null && !open.includes(k)) open.push(k); };
+  if (!no){
+    if (!A) add("A");
+    if (B === null) add("B");
+    if (C === null) add("C");
+    if (grade && grade < 3) add("III");
+    if (grade === 1 && st("II", need) === null) add("II");
+  }
+  const noRef = ["fa", "ggt", "ast", "alt", "alb"].filter(k => open.includes(k) && o[k]);   // valor existe, mas o laudo não trouxe a referência
+  return {diag, no, grade, marks, open: open.filter(k => !noRef.includes(k)), noRef};
+}
 // Campos de laboratório que os escores usam (manual = digitado na seção Escores; vale mais que o laudo)
 const SC_FIELDS = {
   cr:{lb:"Cr", d:2, ok:x => x < 25}, bt:{lb:"BT", d:2, ok:x => x < 60}, inr:{lb:"INR", d:2, ok:x => x < 15},
@@ -1963,6 +2016,8 @@ const SC_FIELDS = {
   k:{lb:"K", d:1, ok:x => x > 0.8 && x < 15}, ht:{lb:"Ht", d:1, ok:x => x > 3 && x < 85},
   ph:{lb:"pH art", d:2, ok:x => x > 6 && x < 8.5}, pao2:{lb:"PaO2", d:0, ok:x => x > 5 && x < 800}, paco2:{lb:"PaCO2", d:0, ok:x => x > 3 && x < 250},
   hco3:{lb:"HCO3 ven", d:1, ok:x => x > 1 && x < 80},
+  pcr:{lb:"PCR", d:1, ok:x => x < 100}, fa:{lb:"FA", d:0, ok:x => x < 10000}, ggt:{lb:"GGT", d:0, ok:x => x < 10000},
+  peso:{lb:"Peso kg", d:1, ok:x => x >= 2 && x <= 400}, estat:{lb:"Altura m", d:2, ok:x => x >= 0.5 && x <= 2.5}, imc:{lb:"IMC", d:1, ok:x => x >= 5 && x <= 100},
   // à beira-leito: só digitados
   temp:{lb:"Temp", d:1, bed:1, ok:x => x >= 20 && x <= 45}, fc:{lb:"FC", d:0, bed:1, ok:x => x <= 350}, fr:{lb:"FR", d:0, bed:1, ok:x => x <= 100},
   aps:{lb:"PAS", d:0, bed:1, ok:x => x <= 330}, apd:{lb:"PAD", d:0, bed:1, ok:x => x <= 250}, pam:{lb:"PAM", d:0, bed:1, ok:x => x <= 280},
@@ -1976,6 +2031,7 @@ function scoreValues(items, man, pt){
       let x = m; if (k === "plt" && x >= 1000) x = x / 1000;   // 148.000 ou 148 → 148 mil/mm³
       if (k === "leu") x = wbcK(x);
       if (k === "ph" && x >= 100) x = x / Math.pow(10, Math.floor(Math.log10(x)));   // "7.312" (ponto lido como milhar) → 7,312
+      if (k === "estat" && x > 3) x = x / 100;   // 162 → 1,62 m
       if (k === "fio2" && x <= 1) x = Math.round(x * 100);   // 0,4 → 40%
       v[k] = x > 0 && (!SC_FIELDS[k].ok || SC_FIELDS[k].ok(x)) ? x : null; src[k] = "manual";
     } else { v[k] = rep[k] || null; src[k] = v[k] ? "laudo" : null; }
@@ -1983,6 +2039,7 @@ function scoreValues(items, man, pt){
   // TFG para o PREVENT: sem TFG numérica no laudo, usa a CKD-EPI 2021 calculada com a creatinina
   if (!v.egfr && v.cr && pt && pt.age >= 18 && (pt.sex === "M" || pt.sex === "F")){ v.egfr = Math.round(ckdEpi2021(v.cr, Math.floor(pt.age), pt.sex === "F")); src.egfr = "calc"; }
   if (!v.pam && src.pam !== "manual" && v.aps && v.apd && v.aps >= v.apd){ v.pam = Math.round((v.aps + 2 * v.apd) / 3); src.pam = "calc"; }
+  if (!v.imc && src.imc !== "manual" && v.peso && v.estat){ const b = Math.round(v.peso / (v.estat * v.estat) * 10) / 10; if (SC_FIELDS.imc.ok(b)){ v.imc = b; src.imc = "calc"; } }
   return {v, src, rep};
 }
 // Categoria do Framingham (escore de risco global, SBC 2017) — mantida só como referência
@@ -2004,9 +2061,9 @@ const SBC_CAT = {
   muito:{lb:"Muito alto", ldl:50, nhdl:80, r:3}, extremo:{lb:"Extremo", ldl:40, nhdl:70, r:4}
 };
 function preventCat(r){ return r < 5 ? "baixo" : r < 20 ? "inter" : "alto"; }
-// Monta os 7 escores: cada um traz os campos que usa, o que falta, resultado e texto para a linha
+// Monta os 9 escores: cada um traz os campos que usa, o que falta, resultado e texto para a linha
 function computeScores(items, pt, inp, man){
-  const {v, src} = scoreValues(items, man || {}, pt), out = [];
+  const {v, src, rep} = scoreValues(items, man || {}, pt), out = [];
   const age = pt.age === null || pt.age === undefined || isNaN(pt.age) ? null : Math.floor(pt.age);
   const sex = pt.sex === "M" || pt.sex === "F" ? pt.sex : null, female = sex === "F";
   const n = (x, d) => x === null || x === undefined ? null : fmtN(x, d);
@@ -2100,6 +2157,43 @@ function computeScores(items, pt, inp, man){
       if (noGas) s.note = "Sem gasometria arterial: HCO3 venoso no lugar do pH e oxigenação contada como 0.";
     }
     out.push(s); }
+  // NRS 2002: triagem de risco nutricional
+  { const s = base("nrs", "NRS 2002", "NRS 2002", ["peso", "estat", "imc"], []);
+    s.ask = ["cond2", "perda", "ing", "doenca"]; s.head = "Paciente"; s.hint = "Repita toda semana se der menos de 3.";
+    const pi = !v.imc ? null : v.imc > 20.5 || inp.cond2 === false ? 0 : inp.cond2 === null ? null : nrsImc(v.imc, true);
+    const known = [pi, inp.perda, inp.ing].filter(x => x !== null), nut = known.length ? Math.max(...known) : 0, pa = age !== null && age >= 70 ? 1 : 0, full3 = nut === 3;
+    s.missing = [!full3 && !v.imc && "peso e altura", !full3 && v.imc && pi === null && "condição geral", !full3 && inp.perda === null && "perda de peso", !full3 && inp.ing === null && "ingestão",
+      inp.doenca === null && "gravidade da doença", age === null && "idade"].filter(Boolean);
+    s.marks = pi ? {imc:["+" + pi]} : {}; s.info = [["Idade", age === null ? "—" : String(age), pa]];
+    const tot = nut + (inp.doenca || 0) + pa;
+    if (age !== null && age < 18) s.note = "Validado para adultos (18 anos ou mais).";
+    else if (!s.missing.length || tot >= 3){   // com 3 pontos garantidos, o risco já está definido mesmo faltando dados
+      const p = s.missing.length ? "≥ " : "";
+      Object.assign(s, {complete:true, value:p + tot, unit:"de 7", cls: tot >= 3 ? "Em risco nutricional" : "Sem risco nutricional", alt: tot >= 3,
+        tip: p ? null : "Nutrição " + nut + " + doença " + inp.doenca + " + idade " + pa, tipPlain:true, line:"NRS 2002 " + p + tot});
+    }
+    out.push(s); }
+  // Tokyo 2018: colangite ou colecistite aguda, diagnóstico e gravidade
+  { const col = inp.tk !== "colec", fs = ["leu", "pcr", "bt", "fa", "ggt", "ast", "alt", "alb", "cr", "inr", "plt", "pao2", "temp", "fio2"];
+    const s = base("tokyo", "Tokyo (TG18)", "Tokyo", fs, []);
+    s.askTop = ["tk"]; s.ask = ["calaf", "imgb", "murphy", "dorhcd", "massa", "imgv", "h72", "infl", "vaso", "cons", "oli"];
+    s.hide = col ? ["murphy", "dorhcd", "massa", "imgv", "h72", "infl"] : ["bt", "fa", "ggt", "ast", "alt", "alb", "calaf", "imgb"];
+    const o = {...inp, tk: col ? "colang" : "colec", lim: rep.lim, age}; for (const k of fs) o[k] = v[k];
+    const T = tokyo(o);
+    s.marks = T.marks; s.info = col ? [["Idade", age === null ? "—" : String(age), 0, (T.marks.age || []).join(" ")]] : [];
+    const names = l => l.map(k => TK_LB[k]).join(", "), rest = [T.open.length && (T.diag ? "Não avaliado: " : "Falta: ") + names(T.open), T.noRef.length && "Sem referência no laudo: " + names(T.noRef)].filter(Boolean).join(". ");
+    s.tk = T;
+    if (age !== null && age < 18) s.note = "Validado para adultos (18 anos ou mais).";
+    else if (T.no) s.note = "Critérios de diagnóstico não preenchidos.";
+    else {
+      s.note = rest || null;
+      if (T.diag){
+        const R = ["", "I", "II", "III"][T.grade], nm = col ? "colangite" : "colecistite";
+        Object.assign(s, {complete:true, value:"Grau " + R, cls:["", "Leve", "Moderada", "Grave"][T.grade], alt:T.grade >= 2, tip:"Diagnóstico " + T.diag, tipPlain:true,
+          line:(T.diag === "suspeito" ? "Suspeita de " + nm : nm[0].toUpperCase() + nm.slice(1)) + ", Tokyo grau " + R});
+      }
+    }
+    out.push(s); }
   return out;
 }
 // PARSER-END
@@ -2118,8 +2212,8 @@ const KEY = "linhaExames.v1", HKEY = "linhaExames.hist";
 // gravado no momento da publicação. Se o arquivo servido não bater com ele, chegou alterado ou incompleto.
 // Forma canônica: sem comentários HTML e sem espaços/quebras de linha, porque a hospedagem pode injetar um
 // comentário no <head> (o Netlify faz isso) sem mudar nada do app. Qualquer outra alteração é detectada.
-const APP_VERSION = "2026.12.22-2";
-const BUILD_HASH = "403d8194afd60873d93942bdf62acf43ce73b15ddbfd0c5ebfd70b676abd0ea5";
+const APP_VERSION = "2026.12.22-3";
+const BUILD_HASH = "a6d2c4fc862e046ca5323b1349e33c3f5f8673f0218e614c6ecd149c56904902";
 const fingerprint = h => (h.slice(0, 4) + "-" + h.slice(4, 8)).toUpperCase();
 const verKey = v => { const m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(v || ""); return m ? +m[1] * 1e7 + +m[2] * 1e5 + +m[3] * 1e3 + +m[4] : -1; };
 const canonical = t => t.replace(/(const BUILD_HASH = ")[0-9a-f]{64}(";)/, "$1" + "0".repeat(64) + "$2")
@@ -2507,11 +2601,27 @@ const SC_ASK = {
   derrame:{label:"Derrame pleural", opts:[["Não", false], ["Sim", true]]},
   ira:{label:"IRA (dobra a Cr)", opts:[["Não", false], ["Sim", true]]},
   cronica:{label:"Doença crônica grave", opts:[["Não", false], ["Sim", true]]},
-  cir:{label:"Internação", opts:[["Clínica", "clin"], ["Cir. urgência", "urg"], ["Cir. eletiva", "elet"]]}
+  cir:{label:"Internação", opts:[["Clínica", "clin"], ["Cir. urgência", "urg"], ["Cir. eletiva", "elet"]]},
+  cond2:{label:"Condição geral comprometida", opts:[["Não", false], ["Sim", true]]},
+  perda:{label:"Perda de peso > 5% em", opts:[["Não", 0], ["3 meses", 1], ["2 meses", 2], ["1 mês", 3]]},
+  ing:{label:"Ingestão na última semana", opts:[["> 75%", 0], ["50–75%", 1], ["25–50%", 2], ["< 25%", 3]]},
+  doenca:{label:"Gravidade da doença", opts:[["0", 0], ["1", 1], ["2", 2], ["3", 3]]},
+  tk:{label:"Doença", opts:[["Colangite", "colang"], ["Colecistite", "colec"]]}
 };
+for (const [k, label] of [["calaf", "Calafrios"], ["imgb", "Imagem biliar alterada"], ["murphy", "Murphy"], ["dorhcd", "Dor ou defesa no HCD"], ["massa", "Massa dolorosa no HCD"], ["imgv", "Imagem de colecistite"],
+  ["h72", "Sintomas há mais de 72 h"], ["infl", "Inflamação local intensa"], ["vaso", "Vasopressor"], ["cons", "Consciência alterada"], ["oli", "Oligúria"]]) SC_ASK[k] = {label, opts:[["Não", false], ["Sim", true]]};
 const AP2_HELP = [["Fígado", "cirrose por biópsia com hipertensão portal, sangramento por hipertensão portal ou falência hepática, encefalopatia ou coma prévios"], ["Coração", "NYHA IV"],
   ["Pulmão", "doença crônica que impede subir escadas ou tarefas de casa; ou hipóxia ou hipercapnia crônicas, policitemia secundária, hipertensão pulmonar > 40 mmHg ou dependência de ventilador"],
   ["Rim", "diálise crônica"], ["Imunossupressão", "quimio, radio, imunossupressor, corticoide em dose alta prolongado ou recente; leucemia, linfoma, aids"]];
+// "O que conta": [itens, rodapé]
+const SC_HELP = {
+  cronica:[AP2_HELP, "Presente antes da internação. Vale 5 pontos; na cirurgia eletiva, 2."],
+  doenca:[[["0", "necessidades nutricionais normais"], ["1", "fratura de quadril; doença crônica com complicação aguda (cirrose, DPOC); hemodiálise crônica, diabetes, oncologia. Fraco, mas sai do leito"],
+    ["2", "cirurgia abdominal de grande porte, AVC, pneumonia grave, neoplasia hematológica. Restrito ao leito"], ["3", "TCE, transplante de medula, terapia intensiva (APACHE > 10)"]], "Vale o estado do paciente, não só o diagnóstico."],
+  imgb:[[["Dilatação", "das vias biliares"], ["Causa visível", "cálculo, estenose, stent"]], null],
+  infl:[[["Conta", "colecistite gangrenosa ou enfisematosa, abscesso pericolecístico ou hepático, peritonite biliar"]], null]
+};
+const SC_TITLE = {perda:"1 mês: vale também para perda > 15% em 3 meses", vaso:"Dopamina ≥ 5 µg/kg/min ou qualquer dose de noradrenalina"};
 // Lista de motivos da internação (muda entre clínica e cirúrgica)
 function fillDx(sel){
   const t = scIn.cir === "clin" ? "clin" : "cir"; if (sel.dataset.t === t) return;
@@ -2539,7 +2649,7 @@ function buildScoreCards(){
     }
     let row = fl;
     const head = t => { const h = document.createElement("div"); h.className = "sc-gh"; h.textContent = t; return h; };
-    if (s.info) fl.before(head("Laboratório"));
+    if (s.info) fl.before(head(s.head || "Laboratório"));
     for (const k of s.fields){
       if (s.info && SC_FIELDS[k].bed && row === fl){ row = document.createElement("div"); row.className = "sc-fl"; fl.after(head("À beira-leito"), row); }
       const F = SC_FIELDS[k], l = document.createElement("label"); l.className = "sc-f";
@@ -2556,18 +2666,19 @@ function buildScoreCards(){
       });
       inp.addEventListener("blur", () => updateScores());   // ao sair do campo vazio, volta o valor do laudo
       l.append(b, inp, tag);
-      if (s.pts){ const pt = document.createElement("span"); pt.className = "sc-pt"; pt.dataset.p = k; l.append(pt); }
+      if (s.pts || s.marks){ const pt = document.createElement("span"); pt.className = "sc-pt"; pt.dataset.p = k; l.append(pt); }
       row.append(l);
     }
     if (s.info) for (const [i, [t]] of [["Idade"], ["SIRS"], ["Gradiente A-a"]].entries()){
-      if (s.id === "apache" ? i === 1 : i === 2) continue;
+      if (i && !(s.id === "bisap" && i === 1) && !(s.id === "apache" && i === 2)) continue;
       const e = document.createElement("span"); e.className = "sc-f sc-ro"; e.dataset.i = t;
       e.innerHTML = "<b></b><span></span><span class=\"sc-pt\"></span>"; e.firstChild.textContent = t; if (t === "SIRS"){ const w = document.createElement("div"); w.className = "sc-fl sc-res"; w.append(e); row.after(w); } else (t === "Idade" ? fl : row).append(e);
     }
-    if (s.ask && s.ask.length){
+    for (const [top, ks] of [[true, s.askTop], [false, s.ask]]){
+      if (!ks || !ks.length) continue;
       const ask = document.createElement("div"); ask.className = "sc-ask";
-      for (const k of s.ask){
-        const q = document.createElement("div"); q.className = "sc-q";
+      for (const k of ks){
+        const q = document.createElement("div"); q.className = "sc-q"; q.dataset.q = k;
         if (k === "pas"){
           const id = "sc-pas-" + s.id;
           q.innerHTML = '<label for="' + id + '">PAS (mmHg)</label>';
@@ -2582,7 +2693,7 @@ function buildScoreCards(){
           q.append(sel);
         } else {
           const A = SC_ASK[k], name = "sc-" + s.id + "-" + k;
-          const lb = document.createElement("span"); lb.textContent = A.label; lb.id = name + "-l";
+          const lb = document.createElement("span"); lb.textContent = A.label; lb.id = name + "-l"; if (SC_TITLE[k]) lb.title = SC_TITLE[k];
           const sg = document.createElement("span"); sg.className = "sc-sg"; sg.setAttribute("role", "radiogroup"); sg.setAttribute("aria-labelledby", lb.id);
           for (const [t, val] of A.opts){
             const l = document.createElement("label"); const r = document.createElement("input");
@@ -2591,15 +2702,16 @@ function buildScoreCards(){
             l.append(r, t); sg.append(l);
           }
           q.append(lb, sg);
-          if (k === "cronica"){
-            const d = document.createElement("details"); d.className = "sc-help"; d.innerHTML = "<summary>o que conta</summary><ul></ul>";
-            for (const [a, t] of AP2_HELP){ const li = document.createElement("li"), h = document.createElement("b"); h.textContent = a + ": "; li.append(h, t); d.lastChild.append(li); }
-            const p = document.createElement("p"); p.textContent = "Presente antes da internação. Vale 5 pontos; na cirurgia eletiva, 2."; d.append(p); q.append(d);
+          if (SC_HELP[k]){
+            const [li0, foot] = SC_HELP[k], d = document.createElement("details"); d.className = "sc-help"; d.innerHTML = "<summary>o que conta</summary><ul></ul>";
+            for (const [a, t] of li0){ const li = document.createElement("li"), h = document.createElement("b"); h.textContent = a + ": "; li.append(h, t); d.lastChild.append(li); }
+            if (foot){ const p = document.createElement("p"); p.textContent = foot; d.append(p); }
+            q.append(d);
           }
         }
         ask.append(q);
       }
-      c.append(ask);
+      if (top) c.querySelector(".sc-gh").before(ask); else c.append(ask);
     }
     if (s.id === "apache"){ const r = document.createElement("div"); r.className = "sc-q sc-risk"; r.innerHTML = "<span>Mortalidade hospitalar estimada</span><b></b>"; c.append(r); }
     const m = document.createElement("div"); m.className = "sc-miss"; c.append(m);
@@ -2654,14 +2766,16 @@ function updateScores(){
       const inp = c.querySelector('.sc-in[data-k="' + k + '"]'); if (!inp) return;
       const fromLab = s.src[k] === "laudo" || s.src[k] === "calc";   // "calc": TFG calculada pela CKD-EPI com a creatinina
       if (document.activeElement !== inp && !(k in scMan)) inp.value = fromLab ? s.used[i][1] : "";
-      inp.nextElementSibling.textContent = s.src[k] === "calc" ? (k === "pam" ? "calc." : "CKD-EPI") : "laudo";
+      inp.nextElementSibling.textContent = s.src[k] === "calc" ? (k === "pam" || k === "imc" ? "calc." : "CKD-EPI") : "laudo";
       inp.nextElementSibling.hidden = !fromLab || (k in scMan);
     });
-    { const t = c.querySelector(".sc-tip"); t.hidden = !(s.complete && s.tip); t.textContent = s.tip || ""; }
+    { const t = c.querySelector(".sc-tip"); t.hidden = !(s.complete && s.tip); t.textContent = s.tip || ""; t.classList.toggle("al", !s.tipPlain); }
+    if (s.hide) for (const [sel, at] of [[".sc-in", "k"], [".sc-q", "q"]]) for (const e of c.querySelectorAll(sel)) (at === "k" ? e.parentElement : e).hidden = s.hide.includes(e.dataset[at]);
+    if (s.marks) for (const e of c.querySelectorAll(".sc-pt[data-p]")) e.textContent = (s.marks[e.dataset.p] || []).join(" ");
     if (s.pts) for (const e of c.querySelectorAll(".sc-pt[data-p]")) e.textContent = s.pts[e.dataset.p] > 0 ? "+" + s.pts[e.dataset.p] : "";
     if (s.info) for (const e of c.querySelectorAll(".sc-ro")){
       const x = s.info.find(y => y[0] === e.dataset.i); e.hidden = !x; if (!x) continue;
-      e.children[1].textContent = x[1]; e.children[2].textContent = x[2] > 0 ? "+" + x[2] : "";
+      e.children[1].textContent = x[1]; e.children[2].textContent = x[3] || (x[2] > 0 ? "+" + x[2] : "");
       if (x[0] === "SIRS") e.classList.toggle("hit", x[2] > 0);
     }
     if (s.id === "apache"){ fillDx($("sc-dx")); const r = c.querySelector(".sc-risk"); r.hidden = !(s.complete && s.risk !== null); r.lastChild.textContent = s.risk + "%"; }
