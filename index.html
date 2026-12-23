@@ -199,6 +199,8 @@ details.src code{font-family:inherit;color:var(--muted);overflow-wrap:anywhere}
 .out-in{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:stretch}
 #out{flex:1;min-height:64px;max-height:30vh;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:.95rem;line-height:1.4;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere}
 #out:empty::before{content:attr(data-placeholder);color:var(--muted)}
+.segs{display:inline-flex;gap:8px;align-items:center}
+.segb label span{font-weight:400}.segb label b{font-weight:800}
 #out .alt{color:var(--alt);font-weight:700}
 .chip.altered .v{color:var(--alt);font-weight:700}
 .chip.altered{border-color:var(--alt)}
@@ -428,7 +430,7 @@ dialog h2{font-size:1.05rem;margin:0 0 8px}
 
 <div class="out">
   <div class="out-in">
-    <div class="tbar"><span>Linha pronta</span><span class="seg" role="radiogroup" aria-label="Letras da linha"><label title="Como no laudo"><input type="radio" name="caixa" id="o-normal" checked>Aa</label><label title="Linha toda em maiúsculas"><input type="radio" name="caixa" id="o-upper">AA</label></span></div>
+    <div class="tbar"><span>Linha pronta</span><span class="segs"><span class="seg segb" role="radiogroup" aria-label="Data da linha"><label title="Data normal"><input type="radio" name="negrito" id="o-lighthead" checked><span>Data</span></label><label title="Data em negrito"><input type="radio" name="negrito" id="o-boldhead"><b>Data</b></label></span><span class="seg" role="radiogroup" aria-label="Letras da linha"><label title="Como no laudo"><input type="radio" name="caixa" id="o-normal" checked>Aa</label><label title="Linha toda em maiúsculas"><input type="radio" name="caixa" id="o-upper">AA</label></span></span></div>
     <div id="out" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Linha pronta para copiar" data-placeholder="A linha formatada aparece aqui"></div>
     <button id="copy" type="button" disabled>Copiar</button>
   </div>
@@ -611,7 +613,7 @@ const EXU = [
   ["pH","urina","ph"],
   ["Prot","urina","proteinas?"],
   ["Glic","urina","glicose"],
-  ["Cetonas","urina","corpos cetonicos|cetonas"],
+  ["Cetonas","urina","corpos cetonicos|cetonas?"],
   ["Bili","urina","pigmentos biliares|bilirrubinas?"],
   ["Urob","urina","urobilinogenio"],
   ["Nitrito","urina","nitritos?"],
@@ -649,8 +651,8 @@ const ALL = [...EX, ...EXU, ...EXG, ...EXGA, ...EXGV];
 const GASO_A_HDR = /^\s*gaso(?:metria)?\s*(?:arterial|art\b)/;
 const GASO_V_HDR = /^\s*gaso(?:metria)?\s*(?:venosa|ven\b)/;
 // Culturas: o bloco inteiro vira um item ("Urocultura: Escherichia coli >100.000 UFC/mL; R: ...; S: ...")
-const CULT_HDR = /^\s*(hemocultura|urocultura|cultura(?:\s+(?:de|para|e|aerobia|anaerobia|quantitativa|qualitativa)\b[a-z ,()\/-]*)?)\s*(?:[-–:(]|$)/;
-const URINE_HDR = /^\s*(?:urina tipo (?:i|1)|urina rotina|eas|elementos anormais|sumario de urina|urinalise|exame (?:qualitativo )?de urina|parcial de urina|urina 1)\b/;
+const CULT_HDR = /^\s*(hemocultura|urocultura|concentracao inibitoria minima|cultura(?:\s+(?:de|para|e|aerobia|anaerobia|quantitativa|qualitativa)\b[a-z ,()\/-]*)?)\s*(?:[-–:(]|$)/;
+const URINE_HDR = /^\s*(?:urina tipo (?:i|1)|urina rotina|eas|elementos anormais|sumario de urina|urinalise|exame (?:qualitativo )?de urina|parcial de urina|urina ?(?:1|i))\b/;
 const GRAM_HDR = /^\s*bacterioscop/;
 
 function norm(s){
@@ -811,6 +813,7 @@ function urineLT(raw, ex){
   return m ? "<" + m[1] : null;
 }
 function readValue(raw, ex, diffMode, strict){
+  if (ex.ab === "Bact" && ex.cat === "urina"){ const m = norm(stripName(raw, ex)).match(/^\s*(\d+(?:[.,]\d+)?)\s*a\s*(\d+(?:[.,]\d+)?)(?=\s|$|\/)/); if (m) return m[1] + " a " + m[2]; }   // AFIP: "Bactérias 1,0 a 2,0 /mL"
   if (ex.ab === "HbA1c" && /mmol\s*\/\s*mol|ifcc/i.test(raw) && !/\d\s*%/.test(raw)) return null;
   if (ex.ab === "HbA1c" && /mmol\s*\/\s*mol/i.test(raw)){ const m = raw.match(/(?<![\d.,])(\d{1,2}[.,]\d)\s*%/); if (m) return m[1]; }   // "51 mmol/mol   6,8 %": vale o %   // HbA1c em mmol/mol (IFCC): o app usa o % (NGSP)
   let t = stripName(raw, ex);
@@ -836,7 +839,10 @@ function readValue(raw, ex, diffMode, strict){
   t = t.trimStart();
   n = norm(t);
   if (!n.trim()) return null;
+  if (ex.ab === "Urob" && /^normal\b(?!\s*:)/.test(n)) return "Normal";   // na urina, "Normal" é o resultado do urobilinogênio
   if (REF_START.test(n)) return null;
+  // urina: "+ + +" é +++; a legenda "+ + Equivale a aproximadamente 100 mg/dL" não é resultado
+  if (/^\+/.test(n)){ if (/equivale/.test(n)) return null; const m = n.match(/^\+(?:\s*\+){0,3}(?=\s|$)/); if (m) return m[0].replace(/\s/g, ""); }
   if (/^negativ[oa] para (?:helmintos|protozoarios|parasitas|ovos)/.test(n)) return "Neg";   // parasitológico
   for (const [re, ab] of QUAL){
     const m = re.exec(n);
@@ -876,12 +882,14 @@ function parseCulture(c){
   const N = L.map(norm);
   const tn = norm(c.title);
   let ab = /hemocultura/.test(tn) ? "Hemocultura" : /urocultura|cultura (?:de|para) urina|urina/.test(tn) ? "Urocultura" : null;
+  // "Hemocultura 1", "Hemocultura 2": "Amostra 1", "1a. Amostra"
+  const am = tn.match(/amostra\s*(\d+)|(\d+)\s*[aªoº°]?\.?\s*amostra/), num = am ? " " + (am[1] || am[2]) : "";
   if (!ab){
-    const mat = N.map((n, k) => /^\s*(?:material|amostra|sitio|origem)\s*:\s*(.+)/.test(n) ? L[k].replace(/^[^:]*:\s*/, "").trim() : null).find(Boolean);
-    const what = c.title.replace(/^\s*cultura\s*/i, "").replace(/\s*[-–]\s*amostra.*$/i, "").replace(/[-–:(]+\s*$/, "").trim();
-    ab = "Cultura" + (what ? " " + what.toLowerCase() : mat ? " (" + mat.toLowerCase() + ")" : "");
-  }
-  const am = tn.match(/amostra\s*(\d+)/); if (am) ab += " " + am[1];   // "Hemocultura 1", "Hemocultura 2"
+    const mat = N.map((n, k) => /^\s*(?:material|amostra|sitio|origem)\s*:\s*(?!coleta|metodo)(\S.*)/.test(n) ? L[k].replace(/^[^:]*:\s*/, "").replace(/\s+(?:coleta|libera[cç][aã]o|entrada)\s*:.*$/i, "").replace(/\s{3,}.*$/, "").trim() : null).find(Boolean);
+    const cim = /^\s*concentracao inibitoria/.test(tn);   // laudo complementar do antibiograma: é da secreção (ou outro material), não da hemocultura de cima
+    const what = cim ? "" : c.title.replace(/^\s*cultura\s*/i, "").replace(/\s*[-–]\s*(?:\d+\s*[aªoº°]?\.?\s*)?amostra.*$/i, "").replace(/[-–:(]+\s*$/, "").trim();
+    ab = (cim ? "CIM" : "Cultura" + (what ? " " + what.toLowerCase() : "")) + num + (mat && (!what || /aerobi|fung|mico|bacteri|quantit|qualit/.test(norm(what))) ? " (" + mat.toLowerCase() + ")" : "");
+  } else ab += num;
   const all = N.join("\n");
   const negative = /nao houve crescimento|ausencia de crescimento|sem crescimento|nao (?:foi observado|houve) crescimento|cultura negativa|negativ[oa]\b|esteril/.test(all);
   const ongoing = /em andamento|em processamento|resultado parcial|aguardando|incubacao/.test(all);
@@ -889,19 +897,28 @@ function parseCulture(c){
   let org = null;
   for (let k = 0; k < N.length && !org; k++){
     const m = N[k].match(/^\s*(?:microrganismo|micro-organismo|microorganismo|organismo isolado|germe isolado|isolado|identificacao|agente)(?:\s*\d+)?\s*:\s*(.+)/);
-    if (m && !/nao houve|ausencia|sem crescimento|negativ/.test(m[1])) org = L[k].replace(/^[^:]*:\s*/, "").trim();
+    if (m && !/^\s*(?:nao houve|ausencia|sem crescimento|negativ|cultura negativ)/.test(m[1])){
+      org = L[k].replace(/^[^:]*:\s*/, "").replace(/\s+n[ãa]o houve crescimento.*$/i, "").trim();
+      const nx = (L[k + 1] || "").trim();   // nome que continua na linha de baixo: "Staphylococcus coagulase negative oxacilina" / "resistente"
+      if (/^(?:oxacilina |meticilina )?(?:resistente|sens[ií]vel)$/i.test(nx) && !/\s{2,}/.test(org)) org += " " + nx.toLowerCase();
+    }
   }
   if (!org){
     const re = new RegExp("\\b(?:" + GENERA + ")\\s+(?:[a-z]{3,}|spp?\\.?)", "i");
-    for (let k = 0; k < L.length && !org; k++){ const m = L[k].match(re); if (m && !/^\s*(?:nota|obs|metodo)/.test(N[k])) org = m[0]; }
+    for (let k = 0; k < L.length && !org; k++){ const m = L[k].match(re); if (m && !/^\s*(?:nota|obs|metodo)/.test(N[k])){
+      const cn = L[k].slice(m.index).match(/^staphylococcus coagulase[ -]+negativ[aeo]s?(?: (?:oxacilina|meticilina))?/i);   // "coagulase" sozinho perderia o "negativa"
+      org = cn ? cn[0] + (/^\s*resistente\s*$/i.test(L[k + 1] || "") ? " resistente" : "") : m[0]; } }
   }
   if (org) org = org.replace(/\s{2,}.*$/, "").replace(/[.;,]\s*$/, "").trim();
-  const cnt = all.match(/(>|≥|acima de|superior a|maior que)?\s*(\d{1,3}(?:[.,]?\d{3})+|\d+\s*x\s*10\^?\s*\d)\s*(ufc|col)/);
-  const count = cnt ? ((cnt[1] ? ">" : "") + cnt[2].replace(/\s/g, "") + " UFC/mL") : null;
+  const cnt = all.match(/(>=|>|≥|acima de|superior a|maior que)?\s*(\d{1,3}(?:[.,]?\d{3})+|\d+\s*x\s*10\^?\s*\d)\s*(ufc|col)/);
+  const count = cnt ? ((cnt[1] ? (/=|≥/.test(cnt[1]) ? "≥" : ">") : "") + cnt[2].replace(/\s/g, "") + " UFC/mL") : null;
   // antibiograma: "Ampicilina   R", "Ciprofloxacino  <=0,25  S", "Gentamicina ..... Sensível"
   const S = [], R = [], I = [];
   for (let k = 0; k < L.length; k++){
     const m = L[k].match(/^\s*([A-Za-zÀ-ú][A-Za-zÀ-ú0-9 \/+\-().]{2,45}?)\s+(?:[<>=≤≥]{0,2}\s*[\d.,\/]+\s+)?(S|R|I|SDD|SENS[IÍ]VEL|RESISTENTE|INTERMEDI[AÁ]RIO)\s*$/i);
+    // "Amicacina R 32.0": a CIM vem depois da categoria
+    const mc = m ? null : L[k].match(/^\s*([A-Za-zÀ-ú][A-Za-zÀ-ú0-9 \/+\-().]{2,45}?)\s+(S|R|I)\s+[<>=≤≥]{0,2}\s*\d+(?:[.,]\d+)?\s*$/);
+    if (mc){ (mc[2] === "S" ? S : mc[2] === "R" ? R : I).push(mc[1].trim().replace(/\s+/g, " ")); continue; }
     if (!m || /^(?:resultado|material|metodo|amostra|contagem|microrganismo|data)\b/i.test(m[1])) continue;
     const name = m[1].trim().replace(/\s+/g, " "), r = m[2][0].toUpperCase();
     (r === "S" ? S : r === "R" ? R : I).push(name);
@@ -912,7 +929,7 @@ function parseCulture(c){
     if (ai >= 0){
       const names = [], marks = [];
       for (let k = ai + 1; k < L.length; k++){
-        const t = L[k].trim(); if (!t) continue;
+        const t = L[k].trim(); if (!t || /^\s*(?:descricao|classificacao\/categoria|cim \(mg\/l\))\s*$/.test(N[k])) continue;
         if (/^(S|R|I|SDD|SENS[IÍ]VEL|RESISTENTE|INTERMEDI[AÁ]RIO)$/i.test(t)) marks.push(t[0].toUpperCase());
         else if (!marks.length && /^[A-Za-zÀ-ú][A-Za-zÀ-ú0-9 \/+\-().]{2,45}$/.test(t) && !/:/.test(t)) names.push(t.replace(/\s+/g, " "));
         else if (marks.length) break;
@@ -985,7 +1002,7 @@ const GT_OK = new Set(["TFG", "Calpro"]);
 // "LAB (24/09): Hb 11,8↓ / Ht 35,4↓ / BT 0,80 (BD 0,20, BI 0,60) / U1: Leuco 15.700↑, Nitrito Neg / R 1,02" → mesmos exames.
 // Aceita os formatos de data, os separadores, maiúsculas, frações agrupadas, blocos (U1, Gram U, Gaso art/ven) e "(ant. X)".
 const LINE_SEGS = {"u1":"urina", "gram u":"gram", "gaso art":"gasoA", "gaso ven":"gasoV"};
-const LINE_QUAL = {nr:"NR", r:"R", nd:"ND", det:"Det", neg:"Neg", pos:"Pos", aus:"Aus", pres:"Pres", indet:"Indet", tracos:"Traços", rarissimas:"Raríssimas", raros:"Raros", raras:"Raras", alguns:"Alguns", freq:"Freq", numerosos:"Numerosos"};
+const LINE_QUAL = {nr:"NR", r:"R", nd:"ND", det:"Det", neg:"Neg", pos:"Pos", aus:"Aus", pres:"Pres", indet:"Indet", tracos:"Traços", rarissimas:"Raríssimas", raros:"Raros", raras:"Raras", normal:"Normal", alguns:"Alguns", freq:"Freq", numerosos:"Numerosos"};
 let LINE_RE = null;
 function lineRes(){
   if (LINE_RE) return LINE_RE;
@@ -1007,7 +1024,7 @@ function parseLine(text){
   const fixQual = v => { const q = LINE_QUAL[norm(v).toLowerCase()]; return q || (upper && /[a-z]/i.test(v) && !/\d/.test(v) ? titleCase(v) : v); };
   const add = (ab, cat, v, mark, src) => {
     let ex = null, key, order;
-    if (/^(?:urocultura|hemocultura|cultura)/i.test(ab)){ cat = "cult"; key = "cult:" + ab + (nCult++ ? "#" + nCult : ""); order = ALL.length + nCult; }
+    if (/^(?:urocultura|hemocultura|cultura|cim\b)/i.test(ab)){ cat = "cult"; key = "cult:" + ab + (nCult++ ? "#" + nCult : ""); order = ALL.length + nCult; }
     else if (/^totg$/i.test(ab)){ ab = "TOTG"; key = "TOTG"; cat = "fluoreto"; order = ALL.findIndex(e => e.ab === "Gli"); }
     else {
       const L = R[cat || ""].list; ex = L.find(e => e.ab.toLowerCase() === ab.toLowerCase());
@@ -1022,7 +1039,7 @@ function parseLine(text){
     // cabeçalho "LAB (24/09):", "LAB 24/09/26:", "LAB [qua, 24/09]:", "24/09:", "LAB:"
     const h = line.match(/^([^:]{0,40}?):\s+/);
     if (h && !LINE_SEGS[norm(h[1]).toLowerCase().trim()] && !R[""].re.test(h[1] + " ")) line = line.slice(h[0].length);
-    const sep = [" / ", " | ", "; "].map(x => [x, line.split(x).length]).sort((a, b) => b[1] - a[1])[0];
+    const sep = [" / ", " | ", "; "].map(x => [x, line.replace(/; [RIS]: /g, " ").split(x).length]).sort((a, b) => b[1] - a[1])[0];
     const S = sep[1] > 1 ? sep[0] : " ";
     let pos = 0, seg = "", prevAb = "";
     total += line.length;
@@ -1035,7 +1052,7 @@ function parseLine(text){
       const rest = str.slice(i);
       let v, n = rest.match(/^(?:[<>≤≥]\s?)?-?\d+(?:[.,]\d+)*(?:\s*\/\s*\d+)?(?:\s*%)?/);
       if (/^totg$/i.test(ab)){ const e = S === " " ? (rest.match(/^\S+(?:\s*\([^)]*\))?/) || [""])[0].length : endOf(rest, [S]); v = rest.slice(0, e).replace(/[↑↓*]+\s*$/, "").trim(); }   // "99→177→163 (0-60-120')↑"
-      else if (n) v = n[0];
+      else if (n){ v = n[0]; const fx = cat === "urina" ? rest.match(/^\d+(?:[.,]\d+)* a \d+(?:[.,]\d+)*/i) : null; if (fx) v = fx[0].replace(/ A /, " a "); }   // "Bact 1,0 a 2,0"
       else if (S === " " && !inGroup && !cat){
         const w = rest.match(/^[^\s↑↓*]+(?:\s+1\s*[:/]\s*\d+)?/); if (!w) return 0; v = w[0];
         const ex = R[cat || ""].list.find(e => e.ab.toLowerCase() === ab.toLowerCase());
@@ -1065,8 +1082,13 @@ function parseLine(text){
       const sg = r0.match(/^(u1|gram u|gaso art|gaso ven)\s*(:|s\/a)/i);
       if (sg){ seg = sg[2] === ":" ? LINE_SEGS[sg[1].toLowerCase()] : ""; pos += sg[0].length; continue; }
       const dm = r0.match(/^demais s\/a/i); if (dm){ pos += dm[0].length; continue; }
-      const cu = r0.match(/^((?:urocultura|hemocultura(?: \d+)?|cultura(?: de [a-zà-ú]+)?)(?:#\d+)?)\s+/i);
-      if (cu){ const rest = r0.slice(cu[0].length), e = S === " " ? rest.length : endOf(rest, [S]); add(cu[1], "cult", rest.slice(0, e).replace(/[↑↓]\s*$/, "").trim(), (rest.slice(0, e).match(/([↑↓])\s*$/) || [])[1] || "", r0.slice(0, cu[0].length + e)); pos += cu[0].length + e; continue; }
+      const cu = r0.match(/^((?:urocultura|hemocultura|cim|cultura(?: de [a-zà-ú]+)?)(?: \d+)?(?: \([^)]*\))?(?:#\d+)?)\s+/i);
+      if (cu){
+        // o valor vai até o separador; o "; R: ...; S: ..." do antibiograma faz parte dele
+        const rest = r0.slice(cu[0].length);
+        const end = S === " " ? rest.search(/ (?=(?:urocultura|hemocultura|cultura|cim|u1|gram u|gaso (?:art|ven))\b)/i) : S === "; " ? rest.search(/; (?![RIS]: )/) : rest.indexOf(S), e = end < 0 ? rest.length : end;
+        add(cu[1], "cult", rest.slice(0, e).replace(/[↑↓]\s*$/, "").trim(), (rest.slice(0, e).match(/([↑↓])\s*$/) || [])[1] || "", r0.slice(0, cu[0].length + e)); pos += cu[0].length + e; seg = ""; continue;
+      }
       let c = item(r0, seg, false);
       if (!c && seg){ c = item(r0, "", false); if (c) seg = ""; }
       if (c){ pos += c; continue; }
@@ -1121,6 +1143,8 @@ function parse(text, diffMode){
     if (hj && (!ha || hj.len > norm(a.trim()).length) && hj.len > norm(a.trim()).length){ lines[i] = joined; lines[i + 1] = ""; }
   }
   for (const [a, b] of evo) for (let k = a; k < b; k++) lines[k] = "";
+  // urina da AFIP: "Outros elementos Filamentos de muco +" → "Filamentos de muco +"
+  for (let i = 0; i < lines.length; i++) lines[i] = lines[i].replace(/^\s*outros elementos\s*:?\s+(?=\S)/i, "");
   const found = new Map();
   let pending = [];   // exames cujo nome apareceu sem valor, na ordem em que apareceram
   let list = EX;      // muda para urina/gram dentro desses blocos
@@ -1196,7 +1220,7 @@ function parse(text, diffMode){
     if (TOTG_HDR.test(n) && title.length <= 80 && !totg){ closeBlock(); pending = []; list = EX; bounds.add(i); totg = {title, start:i, lines:[]}; continue; }
     // dentro de uma cultura: junta as linhas até o fim do bloco
     if (cult){
-      const strongEnd = /^\s*(?:data (?:da )?assinatura|exames assinados|laudo assinado|assinad)/.test(n);
+      const strongEnd = /^\s*(?:liberado por|data (?:da )?assinatura|exames assinados|laudo assinado|assinad)/.test(n);
       const newBlock = CULT_HDR.test(n) || URINE_HDR.test(n) || GRAM_HDR.test(n) || GASO_A_HDR.test(n) || GASO_V_HDR.test(n)
         || (title.length <= 70 && /[A-ZÀ-Ú]{4}/.test(title) && !/[a-zà-ú]/.test(title) && matchExam(n, EX) && !/\b(?:S|R|I)\s*$/.test(title));
       if (strongEnd || newBlock){ closeCult(); bounds.add(i); if (strongEnd) continue; }
@@ -1216,6 +1240,13 @@ function parse(text, diffMode){
     }
     if (list === EX && BIL_HDR.test(n) && !/\d/.test(n)){ list = EXBIL; continue; }
     if (URINE_HDR.test(n)){ list = EXU; pending = []; bounds.add(i); continue; }
+    // tabela de urina colada sem o título: densidade (ou cor, aspecto, pH) seguida de nitrito e de hemácias ou leucócitos
+    if (list === EX && /^\s*(?:densidade|cor|aspecto|ph)\b/.test(n)){
+      const nx = []; for (let j = i; j < lines.length && nx.length < 45; j++) if (lines[j].trim()) nx.push(norm(lines[j]));
+      const at = re => nx.findIndex(x => re.test(x)), nit = at(/^\s*nitritos?\b/), cel = at(/^\s*(?:hemacias|eritrocitos|leucocitos|piocitos)\b/), den = at(/^\s*densidade\b/);
+      const other = at(/^\s*(?:hemograma|gasometria|po2|pco2|hemoglobina glicada|creatinina|ureia|sodio)\b/);
+      if (nit > 0 && cel > 0 && den >= 0 && den <= 6 && (other < 0 || other > Math.max(nit, cel))){ list = EXU; pending = []; bounds.add(i); }
+    }
     if (GRAM_HDR.test(n)){ list = EXG; pending = []; bounds.add(i); continue; }
     if (!/\d/.test(n)){
       if (/tempo e atividade (?:de )?protrombina|^\s*tempo de protrombina|^\s*protrombina\b/.test(n)) coag = "TP";
@@ -1250,7 +1281,7 @@ function parse(text, diffMode){
       if (weak){
         // na AFIP o "Material:" vem antes do "Resultado"; só descarta pendentes que já esperaram demais
         pending = pending.filter(p => i - (nameAt.get(p) ?? i) <= 4);
-        if (!(list === EXGA || list === EXGV)) list = EX;   // "Material: sangue arterial" no meio da gasometria não fecha o bloco
+        if (!(list === EXGA || list === EXGV || (list === EXU && (/urina/.test(n) || ![...found.values()].some(x => x.cat === "urina"))))) list = EX;   // "Material: sangue arterial" no meio da gasometria não fecha o bloco
         closeBlock();
       } else { closeBlock(); for (const p of pending) if (chartDoc) unresolved.add(p); pending = []; list = EX; coag = null; seq = []; absWait = []; bounds.add(i); }
       continue;
@@ -1346,6 +1377,8 @@ function parse(text, diffMode){
     }
     // "Método: Jaffé sem desproteinização 0,86 mg/dL": a parte do método some e o valor fica
     const nb = norm(blankRefs(line)).trimStart();
+    // urina em colunas separadas: "Inferior a 1,0" sozinho na linha é o resultado das bactérias, não a referência
+    if (!nb && pending[0].ab === "Bact" && pending[0].cat === "urina"){ const v = readValue(line, pending[0], diffMode, true) ?? urineLT(line, pending[0]); if (v !== null){ store(pending[0], v, line, i); continue; } }
     if (!nb || (LABEL.test(nb) && !RESULT_INLINE.test(nb) && !RESULT_INLINE.test(norm(line)))) continue;   // "Resultado: 6,8 %": o ": 6,8" parece referência, mas é o resultado
     if (HDR_ALONE.test(prevLine(i))) continue;   // "Solicitante:" numa linha e "251931 - Fulana" na seguinte: é cabeçalho, não resultado
     if (/^(?:Plaq|Leuco|Hm|Hb)$/.test(pending[0].ab) && /\d\s*%/.test(line)) continue;   // contagem nunca é "%": "100 %" é a coluna do leucograma
@@ -1580,6 +1613,7 @@ function clausesOf(line, li){
 // Intervalo do valor do paciente: "5,1" → [5,1 , 5,1]; ">20.000" → (20000, ∞)
 function valueInterval(v){
   const t = String(v).trim(); const x = toNum(t);
+  { const m = t.match(/^(\d[\d.,]*) a (\d[\d.,]*)$/); if (m && toNum(m[1]) !== null && toNum(m[2]) !== null) return {lo:toNum(m[1]), hi:toNum(m[2]), loIn:true, hiIn:true}; }   // resultado em faixa ("1,0 a 2,0")
   if (x === null) return null;
   if (/^[>≥]/.test(t)) return {lo:x, hi:Infinity, loIn:/^≥/.test(t), hiIn:false};
   if (/^[<≤]/.test(t)) return {lo:-Infinity, hi:x, loIn:false, hiIn:/^≤/.test(t)};
@@ -1588,9 +1622,12 @@ function valueInterval(v){
 const inside = (v, c) => (v.lo > c.lo || (v.lo === c.lo && (c.loIn || !v.loIn))) && (v.hi < c.hi || (v.hi === c.hi && (c.hiIn || !v.hiIn)));
 const disjoint = (v, c) => v.hi < c.lo || (v.hi === c.lo && !(v.hiIn && c.loIn)) || v.lo > c.hi || (v.lo === c.hi && !(v.loIn && c.hiIn));
 const dirOf = (v, c) => (c.hi !== Infinity && (v.lo > c.hi || (v.lo === c.hi && !c.hiIn))) ? "alto" : "baixo";
-const QUAL_NORMAL = /^(Aus|Neg|NR|ND|Raras|Raros|Traços)$/;
+const QUAL_NORMAL = /^(Aus|Neg|NR|ND|Raras|Raros|Traços|Normal)$/;
 const QUAL_ABN = /^(Pres|Pos|R|Det|\+{1,4})(?:\s|$)/;
 function judge(it, cls){
+  // resultado em faixa ("1,0 a 2,0"): a própria linha do resultado não pode valer como referência
+  { const rv = / a /.test(it.v) ? valueInterval(it.v) : null; if (rv) cls = cls.filter(c => !(c.lo === rv.lo && c.hi === rv.hi)); }
+  if (it.v === "Normal") return {flag:"normal", ref:cls.length ? [...new Set(cls.map(c => c.txt))].join("; ") : null};
   if (!cls.length) return {flag:null};
   const show = cs => [...new Set(cs.map(c => c.txt))].join("; ");
   if (!/\d/.test(it.v)){                                  // resultado qualitativo
@@ -2212,8 +2249,8 @@ const KEY = "linhaExames.v1", HKEY = "linhaExames.hist";
 // gravado no momento da publicação. Se o arquivo servido não bater com ele, chegou alterado ou incompleto.
 // Forma canônica: sem comentários HTML e sem espaços/quebras de linha, porque a hospedagem pode injetar um
 // comentário no <head> (o Netlify faz isso) sem mudar nada do app. Qualquer outra alteração é detectada.
-const APP_VERSION = "2026.12.22-3";
-const BUILD_HASH = "a6d2c4fc862e046ca5323b1349e33c3f5f8673f0218e614c6ecd149c56904902";
+const APP_VERSION = "2026.12.23-1";
+const BUILD_HASH = "fd642e1addcd34f2540ac42fb324f89cb8370316810cea5d8efd0e0e8d599f3c";
 const fingerprint = h => (h.slice(0, 4) + "-" + h.slice(4, 8)).toUpperCase();
 const verKey = v => { const m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d+)$/.exec(v || ""); return m ? +m[1] * 1e7 + +m[2] * 1e5 + +m[3] * 1e3 + +m[4] : -1; };
 const canonical = t => t.replace(/(const BUILD_HASH = ")[0-9a-f]{64}(";)/, "$1" + "0".repeat(64) + "$2")
@@ -2247,16 +2284,16 @@ async function checkVersion(){
 }
 $("upd-go").addEventListener("click", () => location.reload());
 $("upd-x").addEventListener("click", () => { $("upd").hidden = true; });
-let state = {off:[], preset:"cg", offBy:null, onBy:null, profiles:null, profOrder:null, prefix:"LAB", dfmt:"paren", sep:" / ", diff:"pct", mark:"both", prev:false, compact:false, group:true, upper:false, defaults:false, hist:true, escLine:false};
+let state = {off:[], preset:"cg", offBy:null, onBy:null, profiles:null, profOrder:null, prefix:"LAB", dfmt:"paren", sep:" / ", diff:"pct", mark:"both", prev:false, compact:false, group:true, upper:false, defaults:false, hist:true, escLine:false, boldHead:false};
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
 state.group = true;   // "Agrupar frações" sempre começa ligado (pode ser desligado durante o uso)
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 
 $("prefix").value = state.prefix; $("dfmt").value = state.dfmt; $("sep").value = state.sep; $("diff").value = state.diff; $("mark").value = state.mark;
-const OPTS = {prev:"o-prev", compact:"o-compact", group:"o-group", upper:"o-upper", defaults:"o-defaults", hist:"o-hist"};
+const OPTS = {prev:"o-prev", compact:"o-compact", group:"o-group", upper:"o-upper", defaults:"o-defaults", hist:"o-hist", boldHead:"o-boldhead"};
 for (const [k, id] of Object.entries(OPTS)) $(id).checked = !!state[k];
-$("o-normal").checked = !state.upper;
+$("o-normal").checked = !state.upper; $("o-lighthead").checked = !state.boldHead;
 $("o-escline").checked = !!state.escLine;
 
 let items = [];
@@ -2896,7 +2933,7 @@ function output(){
   const scLine = state.escLine ? scores.filter(s => s.complete).map(s => s.line) : [];
   const scTxt = scLine.length ? "\n\n" + esc((state.upper ? "ESCORES: " : "Escores: ") + (state.upper ? scLine.map(x => x.toUpperCase()) : scLine).join(state.sep)) : "";
   // sem exame selecionado, a linha pode ter só os escores (preenchidos à mão)
-  const L = buildLine(sel), hd = h ? esc(h) + ": " : "";
+  const L = buildLine(sel), hd = h ? (state.boldHead ? "<b>" + esc(h) + ":</b> " : esc(h) + ": ") : "";
   // só gasometria: a linha dela leva a data; com outros exames, vem embaixo sem repetir a data
   const body = L.main ? hd + L.main + (L.gaso.length ? "\n" + L.gaso.join("\n") : "") : L.gaso.length ? hd + L.gaso.join("\n") : "";
   $("out").innerHTML = sel.length ? body + scTxt : scTxt ? scTxt.replace(/^\n\n/, "") : "";
@@ -2924,6 +2961,7 @@ for (const [k, id] of Object.entries(OPTS)) $(id).addEventListener("change", e =
 { const bar = document.querySelector(".out"), wrap = document.querySelector(".wrap");
   const fit = () => { wrap.style.paddingBottom = Math.max(190, Math.ceil(bar.getBoundingClientRect().height) + 24) + "px"; };
   try { new ResizeObserver(fit).observe(bar); } catch(e){ addEventListener("resize", fit); } fit(); }
+$("o-lighthead").addEventListener("change", e => { if (e.target.checked){ state.boldHead = false; save(); output(); } });
 $("o-normal").addEventListener("change", e => { if (e.target.checked){ state.upper = false; save(); render(); } });
 $("age").addEventListener("input", () => { judgeAll(); render(); });
 $("sex").addEventListener("change", () => { judgeAll(); render(); });
